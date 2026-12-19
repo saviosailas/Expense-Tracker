@@ -70,14 +70,14 @@ class AddEditTransactionViewModel(
         val err = values[4] as String?
         val isSaved = values[5] as Boolean
 
-        val from = accounts.firstOrNull { it.id == d.accountId }
-        val to = accounts.firstOrNull { it.id == d.toAccountId }
-        val hint = if (d.type != TransactionType.TRANSFER) inferTransferHint(from, to) else null
-
-        // Default account selection once accounts load.
+        // Default account selection once accounts load (display + save must agree).
         val resolvedDraft = if (d.accountId == null && accounts.isNotEmpty()) {
             d.copy(accountId = accounts.first().id)
         } else d
+
+        val from = accounts.firstOrNull { it.id == resolvedDraft.accountId }
+        val to = accounts.firstOrNull { it.id == resolvedDraft.toAccountId }
+        val hint = if (resolvedDraft.type != TransactionType.TRANSFER) inferTransferHint(from, to) else null
 
         AddEditUiState(
             draft = resolvedDraft,
@@ -109,6 +109,17 @@ class AddEditTransactionViewModel(
                     note = tx.note,
                     occurredAt = tx.occurredAt,
                 )
+            }
+        } else {
+            // For new transactions, persist the default account into the draft once accounts load
+            // so the visible selection and the saved value are the same source of truth.
+            viewModelScope.launch {
+                observeAccounts().collect { accounts ->
+                    val current = draft.value
+                    if (current.accountId == null && accounts.isNotEmpty()) {
+                        draft.value = current.copy(accountId = accounts.first().id)
+                    }
+                }
             }
         }
     }
@@ -153,8 +164,9 @@ class AddEditTransactionViewModel(
     }
 
     fun save() {
-        val snapshot = draft.value
-        val accounts = uiState.value.accounts
+        val state = uiState.value
+        val snapshot = state.draft
+        val accounts = state.accounts
         viewModelScope.launch {
             saving.value = true
             error.value = null
