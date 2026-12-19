@@ -5,14 +5,21 @@ import androidx.room.Room
 import com.expensetracker.app.data.local.AppDatabase
 import com.expensetracker.app.data.repository.RoomTransactionRepository
 import com.expensetracker.app.domain.repository.TransactionRepository
+import com.expensetracker.app.domain.usecase.AddAccountUseCase
+import com.expensetracker.app.domain.usecase.AddCategoryUseCase
 import com.expensetracker.app.domain.usecase.AddTransactionUseCase
+import com.expensetracker.app.domain.usecase.ArchiveAccountUseCase
+import com.expensetracker.app.domain.usecase.DeleteCategoryUseCase
 import com.expensetracker.app.domain.usecase.DeleteTransactionUseCase
 import com.expensetracker.app.domain.usecase.GetMonthlySummaryUseCase
+import com.expensetracker.app.domain.usecase.GetTransactionUseCase
 import com.expensetracker.app.domain.usecase.ObserveAccountsUseCase
+import com.expensetracker.app.domain.usecase.ObserveAllAccountsUseCase
 import com.expensetracker.app.domain.usecase.ObserveCategoriesUseCase
 import com.expensetracker.app.domain.usecase.ObserveMonthTransactionsUseCase
+import com.expensetracker.app.domain.usecase.UpdateAccountUseCase
+import com.expensetracker.app.domain.usecase.UpdateCategoryUseCase
 import com.expensetracker.app.domain.usecase.UpdateTransactionUseCase
-import com.expensetracker.app.domain.usecase.GetTransactionUseCase
 
 /**
  * Minimal manual DI container. No Hilt/Dagger to keep the project lightweight and privacy-focused.
@@ -35,10 +42,19 @@ class AppContainer(context: Context) {
 
     val observeMonthTransactions = ObserveMonthTransactionsUseCase(repository)
     val observeAccounts = ObserveAccountsUseCase(repository)
+    val observeAllAccounts = ObserveAllAccountsUseCase(repository)
     val observeCategories = ObserveCategoriesUseCase(repository)
     val getMonthlySummary = GetMonthlySummaryUseCase(repository)
     val addTransaction = AddTransactionUseCase(repository)
     val updateTransaction = UpdateTransactionUseCase(repository)
     val deleteTransaction = DeleteTransactionUseCase(repository)
     val getTransaction = GetTransactionUseCase(repository)
+
+    val addCategory = AddCategoryUseCase(repository)
+    val updateCategory = UpdateCategoryUseCase(repository)
+    val deleteCategory = DeleteCategoryUseCase(repository)
+
+    val addAccount = AddAccountUseCase(repository)
+    val updateAccount = UpdateAccountUseCase(repository)
+    val archiveAccount = ArchiveAccountUseCase(repository)
 }

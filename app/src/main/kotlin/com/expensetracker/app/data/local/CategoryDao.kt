@@ -11,6 +11,9 @@ interface CategoryDao {
     @Query("SELECT * FROM categories ORDER BY isDefault DESC, name")
     fun observeAll(): Flow<List<CategoryEntity>>
 
+    @Query("SELECT * FROM categories WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): CategoryEntity?
+
     @Query("SELECT COUNT(*) FROM categories")
     suspend fun count(): Int
 
@@ -19,4 +22,10 @@ interface CategoryDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: CategoryEntity): Long
+
+    @androidx.room.Update
+    suspend fun update(entity: CategoryEntity)
+
+    @Query("DELETE FROM categories WHERE id = :id AND isDefault = 0")
+    suspend fun deleteById(id: Long)
 }

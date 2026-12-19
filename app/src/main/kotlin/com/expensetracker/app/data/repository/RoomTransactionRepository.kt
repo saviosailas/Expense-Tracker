@@ -38,11 +38,17 @@ class RoomTransactionRepository(
     override fun observeAccounts(): Flow<List<Account>> =
         accountDao.observeActive().map { list -> list.map { it.toDomain() } }
 
+    override fun observeAllAccounts(): Flow<List<Account>> =
+        accountDao.observeAll().map { list -> list.map { it.toDomain() } }
+
     override fun observeCategories(): Flow<List<Category>> =
         categoryDao.observeAll().map { list -> list.map { it.toDomain() } }
 
     override suspend fun getTransaction(id: Long): Transaction? =
         transactionDao.getById(id)?.toDomain()
+
+    override suspend fun countTransactionsWithCategory(categoryId: Long): Int =
+        transactionDao.countByCategory(categoryId)
 
     override suspend fun upsertTransaction(transaction: Transaction): Long {
         val entity = transaction.toEntity()
@@ -66,8 +72,20 @@ class RoomTransactionRepository(
         }
     }
 
-    override suspend fun deleteAccount(id: Long) {
-        accountDao.deleteById(id)
+    override suspend fun archiveAccount(id: Long) {
+        accountDao.archiveById(id)
+    }
+
+    override suspend fun upsertCategory(category: Category): Long {
+        val entity = category.toEntity()
+        return if (category.id == 0L) categoryDao.insert(entity) else {
+            categoryDao.update(entity)
+            category.id
+        }
+    }
+
+    override suspend fun deleteCategory(id: Long) {
+        categoryDao.deleteById(id)
     }
 
     override suspend fun ensureDefaults() {

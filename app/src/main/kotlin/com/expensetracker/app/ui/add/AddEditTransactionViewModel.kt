@@ -11,7 +11,7 @@ import com.expensetracker.app.domain.model.TransactionType
 import com.expensetracker.app.domain.repository.TransactionRepository
 import com.expensetracker.app.domain.usecase.AddTransactionUseCase
 import com.expensetracker.app.domain.usecase.GetTransactionUseCase
-import com.expensetracker.app.domain.usecase.ObserveAccountsUseCase
+import com.expensetracker.app.domain.usecase.ObserveAllAccountsUseCase
 import com.expensetracker.app.domain.usecase.ObserveCategoriesUseCase
 import com.expensetracker.app.domain.usecase.SaveTransactionResult
 import com.expensetracker.app.domain.usecase.UpdateTransactionUseCase
@@ -40,7 +40,7 @@ data class AddEditUiState(
 class AddEditTransactionViewModel(
     private val transactionId: Long?,
     private val repository: TransactionRepository,
-    private val observeAccounts: ObserveAccountsUseCase,
+    private val observeAccounts: ObserveAllAccountsUseCase,
     private val observeCategories: ObserveCategoriesUseCase,
     private val addTransaction: AddTransactionUseCase,
     private val updateTransaction: UpdateTransactionUseCase,
@@ -71,8 +71,8 @@ class AddEditTransactionViewModel(
         val isSaved = values[5] as Boolean
 
         // Default account selection once accounts load (display + save must agree).
-        val resolvedDraft = if (d.accountId == null && accounts.isNotEmpty()) {
-            d.copy(accountId = accounts.first().id)
+        val resolvedDraft = if (d.accountId == null) {
+            accounts.firstOrNull { !it.isArchived }?.let { d.copy(accountId = it.id) } ?: d
         } else d
 
         val from = accounts.firstOrNull { it.id == resolvedDraft.accountId }
@@ -116,8 +116,10 @@ class AddEditTransactionViewModel(
             viewModelScope.launch {
                 observeAccounts().collect { accounts ->
                     val current = draft.value
-                    if (current.accountId == null && accounts.isNotEmpty()) {
-                        draft.value = current.copy(accountId = accounts.first().id)
+                    if (current.accountId == null) {
+                        accounts.firstOrNull { !it.isArchived }?.let { first ->
+                            draft.value = current.copy(accountId = first.id)
+                        }
                     }
                 }
             }
@@ -187,7 +189,7 @@ class AddEditTransactionViewModel(
         fun factory(
             transactionId: Long?,
             repository: TransactionRepository,
-            observeAccounts: ObserveAccountsUseCase,
+            observeAccounts: ObserveAllAccountsUseCase,
             observeCategories: ObserveCategoriesUseCase,
             addTransaction: AddTransactionUseCase,
             updateTransaction: UpdateTransactionUseCase,

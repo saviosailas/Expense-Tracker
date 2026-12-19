@@ -17,6 +17,9 @@ import com.expensetracker.app.ui.dashboard.DashboardScreen
 import com.expensetracker.app.ui.dashboard.DashboardViewModel
 import com.expensetracker.app.ui.navigation.AddEditTransactionRoute
 import com.expensetracker.app.ui.navigation.DashboardRoute
+import com.expensetracker.app.ui.navigation.SettingsRoute
+import com.expensetracker.app.ui.settings.SettingsScreen
+import com.expensetracker.app.ui.settings.SettingsViewModel
 
 @Composable
 fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
@@ -37,6 +40,7 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                         repository = container.repository,
                         observeMonthTransactions = container.observeMonthTransactions,
                         observeAccounts = container.observeAccounts,
+                        observeAllAccounts = container.observeAllAccounts,
                         observeCategories = container.observeCategories,
                         getMonthlySummary = container.getMonthlySummary,
                         deleteTransaction = container.deleteTransaction,
@@ -50,6 +54,34 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                     onDelete = vm::deleteTransaction,
                     onPrevMonth = vm::previousMonth,
                     onNextMonth = vm::nextMonth,
+                    onOpenSettings = { backStack.add(SettingsRoute) },
+                )
+            }
+            entry<SettingsRoute> {
+                val vm: SettingsViewModel = viewModel(
+                    factory = SettingsViewModel.factory(
+                        repository = container.repository,
+                        observeAllAccounts = container.observeAllAccounts,
+                        observeCategories = container.observeCategories,
+                        addCategory = container.addCategory,
+                        updateCategory = container.updateCategory,
+                        deleteCategory = container.deleteCategory,
+                        addAccount = container.addAccount,
+                        updateAccount = container.updateAccount,
+                        archiveAccount = container.archiveAccount,
+                    )
+                )
+                val state by vm.uiState.collectAsStateWithLifecycle()
+                SettingsScreen(
+                    state = state,
+                    onBack = { backStack.removeLastOrNull() },
+                    onAddCategory = vm::addCategory,
+                    onRenameCategory = vm::renameCategory,
+                    onDeleteCategory = vm::deleteCategory,
+                    onAddAccount = vm::addAccount,
+                    onUpdateAccount = vm::updateAccount,
+                    onArchiveAccount = vm::archiveAccount,
+                    onMessageShown = vm::clearMessage,
                 )
             }
             entry<AddEditTransactionRoute> { route ->
@@ -57,7 +89,7 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                     factory = AddEditTransactionViewModel.factory(
                         transactionId = route.transactionId,
                         repository = container.repository,
-                        observeAccounts = container.observeAccounts,
+                        observeAccounts = container.observeAllAccounts,
                         observeCategories = container.observeCategories,
                         addTransaction = container.addTransaction,
                         updateTransaction = container.updateTransaction,

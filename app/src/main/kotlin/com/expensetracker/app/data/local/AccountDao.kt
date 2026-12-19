@@ -24,6 +24,9 @@ interface AccountDao {
     @Update
     suspend fun update(entity: AccountEntity)
 
+    @Query("UPDATE accounts SET isArchived = 1 WHERE id = :id")
+    suspend fun archiveById(id: Long)
+
     @Query("DELETE FROM accounts WHERE id = :id")
     suspend fun deleteById(id: Long)
 }

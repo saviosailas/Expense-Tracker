@@ -8,3 +8,6 @@ data object DashboardRoute : NavKey
 
 @Serializable
 data class AddEditTransactionRoute(val transactionId: Long? = null) : NavKey
+
+@Serializable
+data object SettingsRoute : NavKey

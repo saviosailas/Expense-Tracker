@@ -133,16 +133,20 @@ fun AddEditTransactionScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
+            val sourceAccounts = state.accounts.filter { !it.isArchived || it.id == state.draft.accountId }
             SectionLabel(if (state.draft.type == TransactionType.TRANSFER) "From account" else "Account")
             AccountPicker(
-                accounts = state.accounts,
+                accounts = sourceAccounts,
                 selectedId = state.draft.accountId,
                 onSelect = { id -> if (id != null) onAccountChange(id) },
             )
 
+            val destinationAccounts = state.accounts.filter {
+                it.id != state.draft.accountId && (!it.isArchived || it.id == state.draft.toAccountId)
+            }
             SectionLabel("To account (for transfer / ATM / deposit)")
             AccountPicker(
-                accounts = state.accounts.filter { it.id != state.draft.accountId },
+                accounts = destinationAccounts,
                 selectedId = state.draft.toAccountId,
                 onSelect = { onToAccountChange(it) },
                 allowNone = true,

@@ -11,6 +11,7 @@ import com.expensetracker.app.domain.repository.TransactionRepository
 import com.expensetracker.app.domain.usecase.DeleteTransactionUseCase
 import com.expensetracker.app.domain.usecase.GetMonthlySummaryUseCase
 import com.expensetracker.app.domain.usecase.ObserveAccountsUseCase
+import com.expensetracker.app.domain.usecase.ObserveAllAccountsUseCase
 import com.expensetracker.app.domain.usecase.ObserveCategoriesUseCase
 import com.expensetracker.app.domain.usecase.ObserveMonthTransactionsUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,6 +37,7 @@ class DashboardViewModel(
     private val repository: TransactionRepository,
     private val observeMonthTransactions: ObserveMonthTransactionsUseCase,
     private val observeAccounts: ObserveAccountsUseCase,
+    private val observeAllAccounts: ObserveAllAccountsUseCase,
     private val observeCategories: ObserveCategoriesUseCase,
     private val getMonthlySummary: GetMonthlySummaryUseCase,
     private val deleteTransaction: DeleteTransactionUseCase,
@@ -52,7 +54,7 @@ class DashboardViewModel(
     val uiState: StateFlow<DashboardUiState> = combine(
         selectedMonth,
         monthTransactions,
-        observeAccounts(),
+        observeAllAccounts(),
         observeCategories(),
         monthSummary,
     ) { month, txs, accounts, categories, summary ->
@@ -91,6 +93,7 @@ class DashboardViewModel(
             repository: TransactionRepository,
             observeMonthTransactions: ObserveMonthTransactionsUseCase,
             observeAccounts: ObserveAccountsUseCase,
+            observeAllAccounts: ObserveAllAccountsUseCase,
             observeCategories: ObserveCategoriesUseCase,
             getMonthlySummary: GetMonthlySummaryUseCase,
             deleteTransaction: DeleteTransactionUseCase,
@@ -101,6 +104,7 @@ class DashboardViewModel(
                     repository = repository,
                     observeMonthTransactions = observeMonthTransactions,
                     observeAccounts = observeAccounts,
+                    observeAllAccounts = observeAllAccounts,
                     observeCategories = observeCategories,
                     getMonthlySummary = getMonthlySummary,
                     deleteTransaction = deleteTransaction,

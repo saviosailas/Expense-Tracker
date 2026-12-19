@@ -11,7 +11,7 @@ package com.expensetracker.app.domain.model
 enum class AccountKind(val label: String) {
     CASH("Cash"),
     BANK("Bank account"),
-    CARD("Card"),
+    CARD("Credit/Debit card"),
     SAVINGS("Savings / FD"),
     DIGITAL_WALLET("Digital wallet");
 
