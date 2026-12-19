@@ -11,3 +11,6 @@ data class AddEditTransactionRoute(val transactionId: Long? = null) : NavKey
 
 @Serializable
 data object SettingsRoute : NavKey
+
+@Serializable
+data object BackupRoute : NavKey

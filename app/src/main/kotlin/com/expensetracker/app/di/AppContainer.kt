@@ -2,8 +2,10 @@ package com.expensetracker.app.di
 
 import android.content.Context
 import androidx.room.Room
+import com.expensetracker.app.data.backup.ZipBackupRepository
 import com.expensetracker.app.data.local.AppDatabase
 import com.expensetracker.app.data.repository.RoomTransactionRepository
+import com.expensetracker.app.domain.repository.BackupRepository
 import com.expensetracker.app.domain.repository.TransactionRepository
 import com.expensetracker.app.domain.usecase.AddAccountUseCase
 import com.expensetracker.app.domain.usecase.AddCategoryUseCase
@@ -11,6 +13,8 @@ import com.expensetracker.app.domain.usecase.AddTransactionUseCase
 import com.expensetracker.app.domain.usecase.ArchiveAccountUseCase
 import com.expensetracker.app.domain.usecase.DeleteCategoryUseCase
 import com.expensetracker.app.domain.usecase.DeleteTransactionUseCase
+import com.expensetracker.app.domain.usecase.ExportBackupUseCase
+import com.expensetracker.app.domain.usecase.ImportBackupUseCase
 import com.expensetracker.app.domain.usecase.GetMonthlySummaryUseCase
 import com.expensetracker.app.domain.usecase.GetTransactionUseCase
 import com.expensetracker.app.domain.usecase.ObserveAccountsUseCase
@@ -40,6 +44,14 @@ class AppContainer(context: Context) {
         categoryDao = db.categoryDao(),
     )
 
+    val backupRepository: BackupRepository = ZipBackupRepository(
+        context = context.applicationContext,
+        db = db,
+        transactionDao = db.transactionDao(),
+        accountDao = db.accountDao(),
+        categoryDao = db.categoryDao(),
+    )
+
     val observeMonthTransactions = ObserveMonthTransactionsUseCase(repository)
     val observeAccounts = ObserveAccountsUseCase(repository)
     val observeAllAccounts = ObserveAllAccountsUseCase(repository)
@@ -57,4 +69,7 @@ class AppContainer(context: Context) {
     val addAccount = AddAccountUseCase(repository)
     val updateAccount = UpdateAccountUseCase(repository)
     val archiveAccount = ArchiveAccountUseCase(repository)
+
+    val exportBackup = ExportBackupUseCase(backupRepository)
+    val importBackup = ImportBackupUseCase(backupRepository)
 }

@@ -11,11 +11,14 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.expensetracker.app.di.AppContainer
+import com.expensetracker.app.ui.backup.BackupScreen
+import com.expensetracker.app.ui.backup.BackupViewModel
 import com.expensetracker.app.ui.add.AddEditTransactionScreen
 import com.expensetracker.app.ui.add.AddEditTransactionViewModel
 import com.expensetracker.app.ui.dashboard.DashboardScreen
 import com.expensetracker.app.ui.dashboard.DashboardViewModel
 import com.expensetracker.app.ui.navigation.AddEditTransactionRoute
+import com.expensetracker.app.ui.navigation.BackupRoute
 import com.expensetracker.app.ui.navigation.DashboardRoute
 import com.expensetracker.app.ui.navigation.SettingsRoute
 import com.expensetracker.app.ui.settings.SettingsScreen
@@ -82,6 +85,20 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                     onUpdateAccount = vm::updateAccount,
                     onArchiveAccount = vm::archiveAccount,
                     onMessageShown = vm::clearMessage,
+                    onOpenBackup = { backStack.add(BackupRoute) },
+                )
+            }
+            entry<BackupRoute> {
+                val vm: BackupViewModel = viewModel(
+                    factory = BackupViewModel.factory(
+                        repository = container.backupRepository,
+                        exportBackup = container.exportBackup,
+                        importBackup = container.importBackup,
+                    )
+                )
+                BackupScreen(
+                    viewModel = vm,
+                    onBack = { backStack.removeLastOrNull() },
                 )
             }
             entry<AddEditTransactionRoute> { route ->
