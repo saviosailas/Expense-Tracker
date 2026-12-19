@@ -1,0 +1,78 @@
+package com.expensetracker.app.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
+import com.expensetracker.app.di.AppContainer
+import com.expensetracker.app.ui.add.AddEditTransactionScreen
+import com.expensetracker.app.ui.add.AddEditTransactionViewModel
+import com.expensetracker.app.ui.dashboard.DashboardScreen
+import com.expensetracker.app.ui.dashboard.DashboardViewModel
+import com.expensetracker.app.ui.navigation.AddEditTransactionRoute
+import com.expensetracker.app.ui.navigation.DashboardRoute
+
+@Composable
+fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
+    val backStack = rememberNavBackStack(DashboardRoute)
+
+    NavDisplay(
+        modifier = modifier,
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        entryProvider = entryProvider {
+            entry<DashboardRoute> {
+                val vm: DashboardViewModel = viewModel(
+                    factory = DashboardViewModel.factory(
+                        repository = container.repository,
+                        observeMonthTransactions = container.observeMonthTransactions,
+                        observeAccounts = container.observeAccounts,
+                        observeCategories = container.observeCategories,
+                        getMonthlySummary = container.getMonthlySummary,
+                        deleteTransaction = container.deleteTransaction,
+                    )
+                )
+                val state by vm.uiState.collectAsStateWithLifecycle()
+                DashboardScreen(
+                    state = state,
+                    onAdd = { backStack.add(AddEditTransactionRoute(null)) },
+                    onEdit = { id -> backStack.add(AddEditTransactionRoute(id)) },
+                    onDelete = vm::deleteTransaction,
+                    onPrevMonth = vm::previousMonth,
+                    onNextMonth = vm::nextMonth,
+                )
+            }
+            entry<AddEditTransactionRoute> { route ->
+                val vm: AddEditTransactionViewModel = viewModel(
+                    factory = AddEditTransactionViewModel.factory(
+                        transactionId = route.transactionId,
+                        repository = container.repository,
+                        observeAccounts = container.observeAccounts,
+                        observeCategories = container.observeCategories,
+                        addTransaction = container.addTransaction,
+                        updateTransaction = container.updateTransaction,
+                        getTransaction = container.getTransaction,
+                    )
+                )
+                val state by vm.uiState.collectAsStateWithLifecycle()
+                AddEditTransactionScreen(
+                    state = state,
+                    onBack = { backStack.removeLastOrNull() },
+                    onAmountChange = vm::onAmountChange,
+                    onTypeChange = vm::onTypeChange,
+                    onAccountChange = vm::onAccountChange,
+                    onToAccountChange = vm::onToAccountChange,
+                    onCategoryChange = vm::onCategoryChange,
+                    onNoteChange = vm::onNoteChange,
+                    onDateChange = vm::onDateChange,
+                    onTimeChange = vm::onTimeChange,
+                    onSave = vm::save,
+                )
+            }
+        }
+    )
+}

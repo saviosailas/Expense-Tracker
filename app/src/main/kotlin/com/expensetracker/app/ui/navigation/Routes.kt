@@ -1,0 +1,10 @@
+package com.expensetracker.app.ui.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object DashboardRoute : NavKey
+
+@Serializable
+data class AddEditTransactionRoute(val transactionId: Long? = null) : NavKey

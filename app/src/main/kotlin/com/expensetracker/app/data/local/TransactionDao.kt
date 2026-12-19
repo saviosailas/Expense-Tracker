@@ -1,0 +1,36 @@
+package com.expensetracker.app.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface TransactionDao {
+    @Query("SELECT * FROM transactions ORDER BY occurredAtEpochMillis DESC, id DESC")
+    fun observeAll(): Flow<List<TransactionEntity>>
+
+    @Query(
+        """
+        SELECT * FROM transactions
+        WHERE occurredAtEpochMillis >= :startInclusive AND occurredAtEpochMillis < :endExclusive
+        ORDER BY occurredAtEpochMillis DESC, id DESC
+        """
+    )
+    fun observeForRange(startInclusive: Long, endExclusive: Long): Flow<List<TransactionEntity>>
+
+    @Query("SELECT * FROM transactions WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): TransactionEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(entity: TransactionEntity): Long
+
+    @Update
+    suspend fun update(entity: TransactionEntity)
+
+    @Query("DELETE FROM transactions WHERE id = :id")
+    suspend fun deleteById(id: Long)
+}

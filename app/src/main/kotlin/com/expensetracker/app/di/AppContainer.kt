@@ -1,0 +1,44 @@
+package com.expensetracker.app.di
+
+import android.content.Context
+import androidx.room.Room
+import com.expensetracker.app.data.local.AppDatabase
+import com.expensetracker.app.data.repository.RoomTransactionRepository
+import com.expensetracker.app.domain.repository.TransactionRepository
+import com.expensetracker.app.domain.usecase.AddTransactionUseCase
+import com.expensetracker.app.domain.usecase.DeleteTransactionUseCase
+import com.expensetracker.app.domain.usecase.GetMonthlySummaryUseCase
+import com.expensetracker.app.domain.usecase.ObserveAccountsUseCase
+import com.expensetracker.app.domain.usecase.ObserveCategoriesUseCase
+import com.expensetracker.app.domain.usecase.ObserveMonthTransactionsUseCase
+import com.expensetracker.app.domain.usecase.UpdateTransactionUseCase
+import com.expensetracker.app.domain.usecase.GetTransactionUseCase
+
+/**
+ * Minimal manual DI container. No Hilt/Dagger to keep the project lightweight and privacy-focused.
+ * The container is owned by the Application and exposed as a singleton.
+ */
+class AppContainer(context: Context) {
+    private val db: AppDatabase = Room.databaseBuilder(
+        context.applicationContext,
+        AppDatabase::class.java,
+        "expense-tracker.db",
+    ).fallbackToDestructiveMigration(dropAllTables = true)
+        .build()
+
+    val repository: TransactionRepository = RoomTransactionRepository(
+        db = db,
+        transactionDao = db.transactionDao(),
+        accountDao = db.accountDao(),
+        categoryDao = db.categoryDao(),
+    )
+
+    val observeMonthTransactions = ObserveMonthTransactionsUseCase(repository)
+    val observeAccounts = ObserveAccountsUseCase(repository)
+    val observeCategories = ObserveCategoriesUseCase(repository)
+    val getMonthlySummary = GetMonthlySummaryUseCase(repository)
+    val addTransaction = AddTransactionUseCase(repository)
+    val updateTransaction = UpdateTransactionUseCase(repository)
+    val deleteTransaction = DeleteTransactionUseCase(repository)
+    val getTransaction = GetTransactionUseCase(repository)
+}
