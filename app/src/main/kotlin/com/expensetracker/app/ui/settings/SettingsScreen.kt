@@ -93,6 +93,24 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            item { SectionHeader(title = "Accounts", subtitle = "Add bank, card, cash or other accounts. These appear when adding transactions.", onAdd = { showAddAccount = true }) }
+            items(state.accounts, key = { "acc-${it.id}" }) { account ->
+                AccountRow(
+                    account = account,
+                    onEdit = { editAccount = account },
+                    onArchive = { onArchiveAccount(account) },
+                )
+            }
+            item { Spacer(Modifier.height(8.dp)) }
+            item { SectionHeader(title = "Categories", subtitle = "Default categories are locked. You can add your own and edit or delete them.", onAdd = { showAddCategory = true }) }
+            items(state.categories, key = { "cat-${it.id}" }) { category ->
+                CategoryRow(
+                    category = category,
+                    onEdit = { editCategory = category },
+                    onDelete = { onDeleteCategory(category) },
+                )
+            }
+            item { Spacer(Modifier.height(12.dp)) }
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -120,24 +138,6 @@ fun SettingsScreen(
                         )
                     }
                 }
-            }
-            item { Spacer(Modifier.height(4.dp)) }
-            item { SectionHeader(title = "Accounts", subtitle = "Add bank, card, cash or other accounts. These appear when adding transactions.", onAdd = { showAddAccount = true }) }
-            items(state.accounts, key = { "acc-${it.id}" }) { account ->
-                AccountRow(
-                    account = account,
-                    onEdit = { editAccount = account },
-                    onArchive = { onArchiveAccount(account) },
-                )
-            }
-            item { Spacer(Modifier.height(8.dp)) }
-            item { SectionHeader(title = "Categories", subtitle = "Default categories are locked. You can add your own and edit or delete them.", onAdd = { showAddCategory = true }) }
-            items(state.categories, key = { "cat-${it.id}" }) { category ->
-                CategoryRow(
-                    category = category,
-                    onEdit = { editCategory = category },
-                    onDelete = { onDeleteCategory(category) },
-                )
             }
             item { Spacer(Modifier.height(24.dp)) }
         }
