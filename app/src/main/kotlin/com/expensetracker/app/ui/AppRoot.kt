@@ -46,6 +46,7 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                         observeAllAccounts = container.observeAllAccounts,
                         observeCategories = container.observeCategories,
                         getMonthlySummary = container.getMonthlySummary,
+                        observeAccountBalances = container.observeAccountBalances,
                         deleteTransaction = container.deleteTransaction,
                     )
                 )

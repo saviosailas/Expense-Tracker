@@ -19,13 +19,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SouthWest
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Wallet
 import androidx.compose.material.icons.filled.NorthEast
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,6 +41,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -52,6 +58,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.expensetracker.app.domain.model.Account
+import com.expensetracker.app.domain.model.AccountBalance
+import com.expensetracker.app.domain.model.AccountKind
 import com.expensetracker.app.domain.model.Category
 import com.expensetracker.app.domain.model.Money
 import com.expensetracker.app.domain.model.Transaction
@@ -71,6 +79,7 @@ fun DashboardScreen(
     onNextMonth: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
+    var showAllBalances by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -105,6 +114,15 @@ fun DashboardScreen(
                     label = state.selectedMonth.label(),
                     onPrev = onPrevMonth,
                     onNext = onNextMonth,
+                )
+            }
+            item {
+                BalanceOverviewCard(
+                    cashBalanceMinor = state.cashBalanceMinor,
+                    bankBalanceMinor = state.bankBalanceMinor,
+                    otherBalances = state.otherBalances,
+                    showAllBalances = showAllBalances,
+                    onToggleOthers = { showAllBalances = !showAllBalances },
                 )
             }
             item {
@@ -172,6 +190,103 @@ private fun MonthSelector(label: String, onPrev: () -> Unit, onNext: () -> Unit)
         FilledTonalIconButton(onClick = onNext) {
             Icon(Icons.Default.ChevronRight, contentDescription = "Next month")
         }
+    }
+}
+
+@Composable
+private fun BalanceOverviewCard(
+    cashBalanceMinor: Long,
+    bankBalanceMinor: Long,
+    otherBalances: List<AccountBalance>,
+    showAllBalances: Boolean,
+    onToggleOthers: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                "Available now",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                "Only cash and bank balance are shown here.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            BalanceRow(
+                icon = { Icon(Icons.Default.Wallet, contentDescription = null) },
+                label = "Cash in hand",
+                amount = Money.format(cashBalanceMinor),
+            )
+            HorizontalDivider()
+            BalanceRow(
+                icon = { Icon(Icons.Default.AccountBalance, contentDescription = null) },
+                label = "Bank account",
+                amount = Money.format(bankBalanceMinor),
+            )
+
+            if (otherBalances.isNotEmpty()) {
+                OutlinedButton(onClick = onToggleOthers, modifier = Modifier.fillMaxWidth()) {
+                    Icon(
+                        if (showAllBalances) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (showAllBalances) "Hide FD / other accounts" else "Show FD / other accounts")
+                }
+                if (showAllBalances) {
+                    Text(
+                        "Other accounts (separate)",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    otherBalances.forEach { item ->
+                        BalanceRow(
+                            icon = {
+                                Icon(
+                                    if (item.account.kind == AccountKind.SAVINGS) Icons.Default.Savings else Icons.Default.AccountBalance,
+                                    contentDescription = null,
+                                )
+                            },
+                            label = "${item.account.name} · ${item.account.kind.label}",
+                            amount = Money.format(item.balanceMinor),
+                            subtle = true,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BalanceRow(
+    icon: @Composable () -> Unit,
+    label: String,
+    amount: String,
+    subtle: Boolean = false,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) { icon() }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (subtle) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = amount,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 
