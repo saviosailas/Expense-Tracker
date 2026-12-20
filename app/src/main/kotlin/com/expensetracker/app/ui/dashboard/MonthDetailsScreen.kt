@@ -72,9 +72,6 @@ import java.util.Locale
 fun MonthDetailsScreen(
     state: MonthDetailsUiState,
     onBack: () -> Unit,
-    onPrevMonth: () -> Unit,
-    onNextMonth: () -> Unit,
-    onSelectMonth: (YearMonth) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -94,11 +91,10 @@ fun MonthDetailsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                MonthSelectorWithPicker(
-                    month = state.selectedMonth,
-                    onPrev = onPrevMonth,
-                    onNext = onNextMonth,
-                    onSelectMonth = onSelectMonth,
+                Text(
+                    text = state.selectedMonth.label(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
             item {
@@ -159,83 +155,6 @@ fun MonthDetailsScreen(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun MonthSelectorWithPicker(
-    month: YearMonth,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
-    onSelectMonth: (YearMonth) -> Unit,
-) {
-    var showMonthPicker by remember { mutableStateOf(false) }
-    var showYearPicker by remember { mutableStateOf(false) }
-    val currentYear = YearMonth.now().year
-    val years = remember(currentYear) { ((currentYear - 10)..(currentYear + 1)).toList().reversed() }
-    val months = remember { (1..12).toList() }
-    val monthName = remember(month.month) {
-        month.format(DateTimeFormatter.ofPattern("LLLL", Locale.getDefault()))
-    }
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        FilledTonalIconButton(onClick = onPrev) {
-            Icon(Icons.Default.ChevronLeft, contentDescription = "Previous month")
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box {
-                TextButton(onClick = { showMonthPicker = true }) {
-                    Text(monthName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                    Icon(Icons.Default.ArrowDropDown, contentDescription = "Choose month")
-                }
-                DropdownMenu(expanded = showMonthPicker, onDismissRequest = { showMonthPicker = false }) {
-                    months.forEach { m ->
-                        val label = YearMonth.of(month.year, m).format(DateTimeFormatter.ofPattern("LLLL", Locale.getDefault()))
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = label,
-                                    fontWeight = if (m == month.monthValue) FontWeight.SemiBold else FontWeight.Normal,
-                                )
-                            },
-                            onClick = {
-                                onSelectMonth(YearMonth.of(month.year, m))
-                                showMonthPicker = false
-                            },
-                        )
-                    }
-                }
-            }
-            Box {
-                TextButton(onClick = { showYearPicker = true }) {
-                    Text(month.year.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                    Icon(Icons.Default.ArrowDropDown, contentDescription = "Choose year")
-                }
-                DropdownMenu(expanded = showYearPicker, onDismissRequest = { showYearPicker = false }) {
-                    years.forEach { y ->
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = y.toString(),
-                                    fontWeight = if (y == month.year) FontWeight.SemiBold else FontWeight.Normal,
-                                )
-                            },
-                            onClick = {
-                                onSelectMonth(YearMonth.of(y, month.monthValue))
-                                showYearPicker = false
-                            },
-                        )
-                    }
-                }
-            }
-        }
-        FilledTonalIconButton(onClick = onNext) {
-            Icon(Icons.Default.ChevronRight, contentDescription = "Next month")
         }
     }
 }
