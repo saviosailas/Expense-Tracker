@@ -47,10 +47,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +68,7 @@ import com.expensetracker.app.ui.util.label
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
 
 private const val MONTH_PAGER_START = 1200
 
@@ -91,16 +93,22 @@ fun MonthDetailsScreen(
     onSelectMonth: (YearMonth) -> Unit,
 ) {
     val pagerState = rememberPagerState(initialPage = pageForMonth(state.selectedMonth)) { 2401 }
+    val currentMonth by rememberUpdatedState(state.selectedMonth)
+    val latestOnSelectMonth by rememberUpdatedState(onSelectMonth)
 
-    LaunchedEffect(state.selectedMonth) {
-        val target = pageForMonth(state.selectedMonth)
-        if (pagerState.currentPage != target) pagerState.scrollToPage(target)
-    }
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { page ->
-            val month = monthForPage(page)
-            if (month != state.selectedMonth) onSelectMonth(month)
+    LaunchedEffect(currentMonth) {
+        val target = pageForMonth(currentMonth)
+        if (pagerState.currentPage != target) {
+            if (abs(pagerState.currentPage - target) > 1) {
+                pagerState.scrollToPage(target)
+            } else {
+                pagerState.animateScrollToPage(target)
+            }
         }
+    }
+    LaunchedEffect(pagerState.settledPage) {
+        val month = monthForPage(pagerState.settledPage)
+        if (month != currentMonth) latestOnSelectMonth(month)
     }
 
     Scaffold(
