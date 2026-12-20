@@ -102,11 +102,6 @@ class RoomTransactionRepository(
             val defaults = listOf(
                 com.expensetracker.app.data.local.CategoryEntity(name = "Food", iconKey = "food", isDefault = true),
                 com.expensetracker.app.data.local.CategoryEntity(name = "Transport", iconKey = "transport", isDefault = true),
-                com.expensetracker.app.data.local.CategoryEntity(name = "Groceries", iconKey = "groceries", isDefault = true),
-                com.expensetracker.app.data.local.CategoryEntity(name = "Bills", iconKey = "bills", isDefault = true),
-                com.expensetracker.app.data.local.CategoryEntity(name = "Shopping", iconKey = "shopping", isDefault = true),
-                com.expensetracker.app.data.local.CategoryEntity(name = "Health", iconKey = "health", isDefault = true),
-                com.expensetracker.app.data.local.CategoryEntity(name = "Entertainment", iconKey = "entertainment", isDefault = true),
                 com.expensetracker.app.data.local.CategoryEntity(name = "Other", iconKey = "other", isDefault = true),
             )
             categoryDao.insertAll(defaults)

@@ -9,7 +9,7 @@
    id="svg44"
    sodipodi:docname="app-icon-geld.svg"
    inkscape:version="1.4.2 (ebf0e940, 2025-05-08)"
-   inkscape:export-filename="app-icon-geld.webp"
+   inkscape:export-filename="app-icon-geld.png"
    inkscape:export-xdpi="96"
    inkscape:export-ydpi="96"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
@@ -25,12 +25,12 @@
      inkscape:pageopacity="0.0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="0.8125"
-     inkscape:cx="511.38462"
-     inkscape:cy="512"
+     inkscape:zoom="0.203125"
+     inkscape:cx="24.615385"
+     inkscape:cy="974.76923"
      inkscape:window-width="1856"
      inkscape:window-height="1021"
-     inkscape:window-x="72"
+     inkscape:window-x="71"
      inkscape:window-y="31"
      inkscape:window-maximized="0"
      inkscape:current-layer="g44" />
@@ -188,15 +188,15 @@
     <!-- Small sparkle / premium accent -->
     <text
        xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:1171.3px;font-family:'.Apple Color Emoji UI';-inkscape-font-specification:'.Apple Color Emoji UI';text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;display:inline;fill:#ffffff;stroke-width:4.6483"
-       x="167.55701"
-       y="894.94379"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:794.308px;font-family:'.Apple Color Emoji UI';-inkscape-font-specification:'.Apple Color Emoji UI';text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;display:inline;fill:#ffffff;stroke-width:3.1522"
+       x="258.80463"
+       y="788.10986"
        id="text60"
-       transform="scale(1.0777794,0.92783367)"><tspan
+       transform="scale(1.0959775,0.91242751)"><tspan
          sodipodi:role="line"
          id="tspan60"
-         x="167.55701"
-         y="894.94379"
-         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:1171.3px;font-family:'Brush Script MT';-inkscape-font-specification:'Brush Script MT Italic';stroke-width:4.6483">$</tspan></text>
+         x="258.80463"
+         y="788.10986"
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:794.308px;font-family:'Brush Script MT';-inkscape-font-specification:'Brush Script MT Italic';stroke-width:3.1522">$</tspan></text>
   </g>
 </svg>

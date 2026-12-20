@@ -105,13 +105,13 @@ fun DashboardScreen(
                 )
             }
             item {
+                DetailsCard(onClick = onOpenDetails)
+            }
+            item {
                 InsightsCard(onClick = onOpenInsights)
             }
             item {
                 ActivityCard(onClick = onOpenActivity)
-            }
-            item {
-                DetailsCard(onClick = onOpenDetails)
             }
             item { Spacer(Modifier.height(8.dp)) }
             item {
@@ -309,7 +309,7 @@ private fun DetailsCard(onClick: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text("More details", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text("Transactions", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
                     "Balances, categories & transactions",
                     style = MaterialTheme.typography.bodySmall,
