@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -91,6 +92,7 @@ fun MonthDetailsScreen(
     onPrevMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onSelectMonth: (YearMonth) -> Unit,
+    onEditTransaction: (Long) -> Unit,
 ) {
     val pagerState = rememberPagerState(initialPage = pageForMonth(state.selectedMonth)) { 2401 }
     val currentMonth by rememberUpdatedState(state.selectedMonth)
@@ -146,6 +148,7 @@ fun MonthDetailsScreen(
                         transactions = emptyList(),
                     ),
                     showCurrentValues = isSelected,
+                    onEditTransaction = onEditTransaction,
                 )
             }
         }
@@ -156,6 +159,7 @@ fun MonthDetailsScreen(
 private fun MonthDetailsPage(
     state: MonthDetailsUiState,
     showCurrentValues: Boolean,
+    onEditTransaction: (Long) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -224,6 +228,7 @@ private fun MonthDetailsPage(
                     accountName = state.accounts.firstOrNull { it.id == tx.accountId }?.name ?: "Account",
                     toAccountName = tx.toAccountId?.let { id -> state.accounts.firstOrNull { it.id == id }?.name },
                     categoryName = tx.categoryId?.let { id -> state.categories.firstOrNull { it.id == id }?.name },
+                    onClick = { onEditTransaction(tx.id) },
                 )
             }
         }
@@ -399,6 +404,7 @@ private fun TransactionDetailRow(
     accountName: String,
     toAccountName: String?,
     categoryName: String?,
+    onClick: () -> Unit,
 ) {
     val dateFormatter = remember { DateTimeFormatter.ofPattern("dd MMM, hh:mm a", Locale.getDefault()) }
     val (label, amountColor) = when (tx.type) {
@@ -413,7 +419,7 @@ private fun TransactionDetailRow(
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

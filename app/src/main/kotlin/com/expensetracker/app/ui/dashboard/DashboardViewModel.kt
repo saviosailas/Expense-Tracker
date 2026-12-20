@@ -45,6 +45,7 @@ data class DashboardUiState(
         get() = accountBalances.filter { it.account.kind != AccountKind.CASH && it.account.kind != AccountKind.BANK }
     val spendableBalanceMinor: Long
         get() = cashBalanceMinor + bankBalanceMinor
+
 }
 
 class DashboardViewModel(

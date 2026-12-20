@@ -22,6 +22,7 @@ import com.expensetracker.app.domain.usecase.ObserveAccountsUseCase
 import com.expensetracker.app.domain.usecase.ObserveAllAccountsUseCase
 import com.expensetracker.app.domain.usecase.ObserveCategoriesUseCase
 import com.expensetracker.app.domain.usecase.ObserveMonthTransactionsUseCase
+import com.expensetracker.app.domain.usecase.ObserveMonthlyTrendsUseCase
 import com.expensetracker.app.domain.usecase.UpdateAccountUseCase
 import com.expensetracker.app.domain.usecase.UpdateCategoryUseCase
 import com.expensetracker.app.domain.usecase.UpdateTransactionUseCase
@@ -54,6 +55,7 @@ class AppContainer(context: Context) {
     )
 
     val observeMonthTransactions = ObserveMonthTransactionsUseCase(repository)
+    val observeMonthlyTrends = ObserveMonthlyTrendsUseCase(repository)
     val observeAccounts = ObserveAccountsUseCase(repository)
     val observeAllAccounts = ObserveAllAccountsUseCase(repository)
     val observeCategories = ObserveCategoriesUseCase(repository)

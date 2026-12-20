@@ -10,6 +10,7 @@ import com.expensetracker.app.domain.model.TransactionDraft
 import com.expensetracker.app.domain.model.TransactionType
 import com.expensetracker.app.domain.repository.TransactionRepository
 import com.expensetracker.app.domain.usecase.AddTransactionUseCase
+import com.expensetracker.app.domain.usecase.DeleteTransactionUseCase
 import com.expensetracker.app.domain.usecase.GetTransactionUseCase
 import com.expensetracker.app.domain.usecase.ObserveAllAccountsUseCase
 import com.expensetracker.app.domain.usecase.ObserveCategoriesUseCase
@@ -34,6 +35,7 @@ data class AddEditUiState(
     val isSaving: Boolean = false,
     val error: String? = null,
     val saved: Boolean = false,
+    val deleted: Boolean = false,
     val inferredTransferHint: String? = null,
 )
 
@@ -45,12 +47,14 @@ class AddEditTransactionViewModel(
     private val addTransaction: AddTransactionUseCase,
     private val updateTransaction: UpdateTransactionUseCase,
     private val getTransaction: GetTransactionUseCase,
+    private val deleteTransaction: DeleteTransactionUseCase,
 ) : ViewModel() {
 
     private val draft = MutableStateFlow(TransactionDraft())
     private val saving = MutableStateFlow(false)
     private val error = MutableStateFlow<String?>(null)
     private val saved = MutableStateFlow(false)
+    private val deleted = MutableStateFlow(false)
 
     val uiState: StateFlow<AddEditUiState> = combine(
         draft,
@@ -59,6 +63,7 @@ class AddEditTransactionViewModel(
         saving,
         error,
         saved,
+        deleted,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val d = values[0] as TransactionDraft
@@ -69,6 +74,7 @@ class AddEditTransactionViewModel(
         val isSaving = values[3] as Boolean
         val err = values[4] as String?
         val isSaved = values[5] as Boolean
+        val isDeleted = values[6] as Boolean
 
         // Default account selection once accounts load (display + save must agree).
         val resolvedDraft = if (d.accountId == null) {
@@ -87,6 +93,7 @@ class AddEditTransactionViewModel(
             isSaving = isSaving,
             error = err,
             saved = isSaved,
+            deleted = isDeleted,
             inferredTransferHint = hint,
         )
     }.stateIn(
@@ -181,6 +188,14 @@ class AddEditTransactionViewModel(
         draft.value = draft.value.copy(occurredAt = LocalDateTime.of(d, time))
     }
 
+    fun delete() {
+        if (transactionId == null) return
+        viewModelScope.launch {
+            deleteTransaction.invoke(transactionId)
+            deleted.value = true
+        }
+    }
+
     fun save() {
         val state = uiState.value
         val snapshot = state.draft
@@ -210,6 +225,7 @@ class AddEditTransactionViewModel(
             addTransaction: AddTransactionUseCase,
             updateTransaction: UpdateTransactionUseCase,
             getTransaction: GetTransactionUseCase,
+            deleteTransaction: DeleteTransactionUseCase,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -221,6 +237,7 @@ class AddEditTransactionViewModel(
                     addTransaction = addTransaction,
                     updateTransaction = updateTransaction,
                     getTransaction = getTransaction,
+                    deleteTransaction = deleteTransaction,
                 ) as T
             }
         }

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -74,13 +75,15 @@ fun AddEditTransactionScreen(
     onDateChange: (LocalDate) -> Unit,
     onTimeChange: (LocalTime) -> Unit,
     onSave: () -> Unit,
+    onDelete: () -> Unit,
 ) {
-    LaunchedEffect(state.saved) {
-        if (state.saved) onBack()
+    LaunchedEffect(state.saved, state.deleted) {
+        if (state.saved || state.deleted) onBack()
     }
 
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -212,8 +215,36 @@ fun AddEditTransactionScreen(
             ) {
                 Text(if (state.isEditing) "Save changes" else "Save transaction")
             }
+            if (state.isEditing) {
+                Button(
+                    onClick = { showDeleteConfirm = true },
+                    enabled = !state.isSaving,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                ) {
+                    Text("Delete transaction")
+                }
+            }
             Spacer(Modifier.height(24.dp))
         }
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text("Delete transaction?") },
+            text = { Text("This transaction will be removed from your data.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteConfirm = false
+                    onDelete()
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } },
+        )
     }
 
     if (showDatePicker) {

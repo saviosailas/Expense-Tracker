@@ -20,10 +20,13 @@ import com.expensetracker.app.ui.dashboard.DashboardViewModel
 import com.expensetracker.app.ui.navigation.AddEditTransactionRoute
 import com.expensetracker.app.ui.navigation.BackupRoute
 import com.expensetracker.app.ui.navigation.DashboardRoute
+import com.expensetracker.app.ui.navigation.InsightsRoute
 import com.expensetracker.app.ui.navigation.MonthDetailsRoute
 import com.expensetracker.app.ui.navigation.SettingsRoute
 import com.expensetracker.app.ui.dashboard.MonthDetailsScreen
 import com.expensetracker.app.ui.dashboard.MonthDetailsViewModel
+import com.expensetracker.app.ui.insights.InsightsScreen
+import com.expensetracker.app.ui.insights.InsightsViewModel
 import com.expensetracker.app.ui.settings.SettingsScreen
 import com.expensetracker.app.ui.settings.SettingsViewModel
 
@@ -59,6 +62,7 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                     onAdd = { backStack.add(AddEditTransactionRoute(null)) },
                     onOpenSettings = { backStack.add(SettingsRoute) },
                     onOpenDetails = { backStack.add(MonthDetailsRoute) },
+                    onOpenInsights = { backStack.add(InsightsRoute) },
                     onToggleReveal = vm::toggleAmountsRevealed,
                 )
             }
@@ -70,6 +74,7 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                         observeCategories = container.observeCategories,
                         getMonthlySummary = container.getMonthlySummary,
                         observeAccountBalances = container.observeAccountBalances,
+                        deleteTransaction = container.deleteTransaction,
                     )
                 )
                 val state by vm.uiState.collectAsStateWithLifecycle()
@@ -78,6 +83,23 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                     onBack = { backStack.removeLastOrNull() },
                     onPrevMonth = vm::previousMonth,
                     onNextMonth = vm::nextMonth,
+                    onSelectMonth = vm::selectMonth,
+                    onEditTransaction = { id -> backStack.add(AddEditTransactionRoute(id)) },
+                )
+            }
+            entry<InsightsRoute> {
+                val vm: InsightsViewModel = viewModel(
+                    factory = InsightsViewModel.factory(
+                        repository = container.repository,
+                        observeCategories = container.observeCategories,
+                        observeMonthlyTrends = container.observeMonthlyTrends,
+                    )
+                )
+                val state by vm.uiState.collectAsStateWithLifecycle()
+                InsightsScreen(
+                    state = state,
+                    onBack = { backStack.removeLastOrNull() },
+                    onRangeChange = vm::setRange,
                     onSelectMonth = vm::selectMonth,
                 )
             }
@@ -132,6 +154,7 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                         addTransaction = container.addTransaction,
                         updateTransaction = container.updateTransaction,
                         getTransaction = container.getTransaction,
+                        deleteTransaction = container.deleteTransaction,
                     )
                 )
                 val state by vm.uiState.collectAsStateWithLifecycle()
@@ -147,6 +170,7 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                     onDateChange = vm::onDateChange,
                     onTimeChange = vm::onTimeChange,
                     onSave = vm::save,
+                    onDelete = vm::delete,
                 )
             }
         }

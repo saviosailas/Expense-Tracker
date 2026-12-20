@@ -13,6 +13,7 @@ import com.expensetracker.app.domain.usecase.ObserveAccountBalancesUseCase
 import com.expensetracker.app.domain.usecase.ObserveAllAccountsUseCase
 import com.expensetracker.app.domain.usecase.ObserveCategoriesUseCase
 import com.expensetracker.app.domain.usecase.ObserveMonthTransactionsUseCase
+import com.expensetracker.app.domain.usecase.DeleteTransactionUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.YearMonth
 
 data class MonthDetailsUiState(
@@ -47,6 +49,7 @@ class MonthDetailsViewModel(
     observeCategories: ObserveCategoriesUseCase,
     getMonthlySummary: GetMonthlySummaryUseCase,
     observeAccountBalances: ObserveAccountBalancesUseCase,
+    private val deleteTransaction: DeleteTransactionUseCase,
 ) : ViewModel() {
 
     private val selectedMonth = MutableStateFlow(YearMonth.now())
@@ -93,6 +96,10 @@ class MonthDetailsViewModel(
     fun nextMonth() { selectedMonth.value = selectedMonth.value.plusMonths(1) }
     fun selectMonth(month: YearMonth) { selectedMonth.value = month }
 
+    fun deleteTransaction(id: Long) {
+        viewModelScope.launch { deleteTransaction.invoke(id) }
+    }
+
     companion object {
         fun factory(
             observeMonthTransactions: ObserveMonthTransactionsUseCase,
@@ -100,6 +107,7 @@ class MonthDetailsViewModel(
             observeCategories: ObserveCategoriesUseCase,
             getMonthlySummary: GetMonthlySummaryUseCase,
             observeAccountBalances: ObserveAccountBalancesUseCase,
+            deleteTransaction: DeleteTransactionUseCase,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -109,6 +117,7 @@ class MonthDetailsViewModel(
                     observeCategories = observeCategories,
                     getMonthlySummary = getMonthlySummary,
                     observeAccountBalances = observeAccountBalances,
+                    deleteTransaction = deleteTransaction,
                 ) as T
             }
         }
