@@ -9,11 +9,11 @@ package com.expensetracker.app.domain.model
  * - SAVINGS: longer-term savings/FD style accounts (transfers in/out, not daily spend).
  */
 enum class AccountKind(val label: String) {
-    CASH("Bargeld"),
-    BANK("Bankkonto"),
-    CARD("Karte"),
+    CASH("Cash"),
+    BANK("Bank"),
+    CARD("Card"),
     WALLET("Wallet"),
-    SAVINGS("Sparen");
+    SAVINGS("Savings");
 
     companion object {
         fun fromRaw(raw: String): AccountKind = when (raw) {

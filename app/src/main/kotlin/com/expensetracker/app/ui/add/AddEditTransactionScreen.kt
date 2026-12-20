@@ -88,7 +88,7 @@ fun AddEditTransactionScreen(
                 title = { Text(if (state.isEditing) "Edit transaction" else "Add transaction") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -118,9 +118,9 @@ fun AddEditTransactionScreen(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TransactionType.entries.forEach { type ->
                     val label = when (type) {
-                        TransactionType.EXPENSE -> "Ausgabe (Soll)"
-                        TransactionType.INCOME -> "Einnahme (Haben)"
-                        TransactionType.TRANSFER -> "Umbuchung / Geldautomat"
+                        TransactionType.EXPENSE -> "Expense (debit)"
+                        TransactionType.INCOME -> "Income (credit)"
+                        TransactionType.TRANSFER -> "Transfer / ATM"
                     }
                     FilterChip(
                         selected = state.draft.type == type,
@@ -130,7 +130,7 @@ fun AddEditTransactionScreen(
                 }
             }
             Text(
-                text = "Standard ist Ausgabe, da die meisten Buchungen Abbuchungen sind. Wählen Sie Umbuchung für Geldautomaten, Bareinzahlungen oder Überträge zwischen eigenen Konten.",
+                text = "Default is Expense because most entries are debits. Pick Transfer for ATM withdrawals, cash deposits, or moves between your own accounts.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -146,13 +146,13 @@ fun AddEditTransactionScreen(
             val destinationAccounts = state.accounts.filter {
                 it.id != state.draft.accountId && (!it.isArchived || it.id == state.draft.toAccountId)
             }
-            SectionLabel("Auf Konto (für Umbuchung / Geldautomat / Einzahlung)")
+            SectionLabel("To account (for transfer / ATM / deposit)")
             AccountPicker(
                 accounts = destinationAccounts,
                 selectedId = state.draft.toAccountId,
                 onSelect = { onToAccountChange(it) },
                 allowNone = true,
-                noneLabel = "Keins",
+                noneLabel = "None",
             )
             if (state.inferredTransferHint != null) {
                 HintBanner(text = state.inferredTransferHint)
@@ -167,13 +167,13 @@ fun AddEditTransactionScreen(
                 )
             } else {
                 Text(
-                    text = "Für Umbuchungen wird keine Kategorie benötigt.",
+                    text = "Category is not needed for transfers.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
-            SectionLabel("Datum & Uhrzeit")
+            SectionLabel("Date & time")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = { showDatePicker = true }, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -271,7 +271,7 @@ private fun AccountPicker(
     selectedId: Long?,
     onSelect: (Long?) -> Unit,
     allowNone: Boolean = false,
-    noneLabel: String = "Keins",
+    noneLabel: String = "None",
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (allowNone) {
