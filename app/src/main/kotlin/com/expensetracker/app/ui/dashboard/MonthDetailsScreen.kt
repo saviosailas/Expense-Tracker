@@ -20,37 +20,37 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Savings
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Wallet
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.expensetracker.app.domain.model.AccountBalance
 import com.expensetracker.app.domain.model.AccountKind
 import com.expensetracker.app.domain.model.Money
+import com.expensetracker.app.domain.model.MonthlySummary
 import com.expensetracker.app.domain.model.Transaction
 import com.expensetracker.app.domain.model.TransactionType
 import com.expensetracker.app.ui.util.label
@@ -67,12 +68,41 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private const val MONTH_PAGER_START = 1200
+
+private fun monthForPage(page: Int): YearMonth {
+    val base = YearMonth.now()
+    return base.plusMonths((page - MONTH_PAGER_START).toLong())
+}
+
+private fun pageForMonth(month: YearMonth): Int {
+    val base = YearMonth.now()
+    val diff = (month.year - base.year) * 12 + (month.monthValue - base.monthValue)
+    return MONTH_PAGER_START + diff
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MonthDetailsScreen(
     state: MonthDetailsUiState,
     onBack: () -> Unit,
+    onPrevMonth: () -> Unit,
+    onNextMonth: () -> Unit,
+    onSelectMonth: (YearMonth) -> Unit,
 ) {
+    val pagerState = rememberPagerState(initialPage = pageForMonth(state.selectedMonth)) { 2401 }
+
+    LaunchedEffect(state.selectedMonth) {
+        val target = pageForMonth(state.selectedMonth)
+        if (pagerState.currentPage != target) pagerState.scrollToPage(target)
+    }
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            val month = monthForPage(page)
+            if (month != state.selectedMonth) onSelectMonth(month)
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -85,73 +115,181 @@ fun MonthDetailsScreen(
             )
         }
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
         ) {
-            item {
-                Text(
-                    text = state.selectedMonth.label(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+            MonthYearSelectors(
+                month = state.selectedMonth,
+                onSelectMonth = onSelectMonth,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+            ) { page ->
+                val pageMonth = monthForPage(page)
+                val isSelected = pageMonth == state.selectedMonth
+                MonthDetailsPage(
+                    state = if (isSelected) state else state.copy(
+                        selectedMonth = pageMonth,
+                        summary = MonthlySummary(pageMonth, 0, 0, 0, emptyList()),
+                        transactions = emptyList(),
+                    ),
+                    showCurrentValues = isSelected,
                 )
             }
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(state.selectedMonth.label(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Stat("Spent", Money.format(state.summary.totalExpenseMinor), Modifier.weight(1f))
-                            Stat("Income", Money.format(state.summary.totalIncomeMinor), Modifier.weight(1f))
-                        }
-                        HorizontalDivider()
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Net", style = MaterialTheme.typography.labelLarge)
-                            Text(Money.format(state.summary.netMinor), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        }
+        }
+    }
+}
+
+@Composable
+private fun MonthDetailsPage(
+    state: MonthDetailsUiState,
+    showCurrentValues: Boolean,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Text(
+                text = state.selectedMonth.label(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(state.selectedMonth.label(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Stat("Spent", if (showCurrentValues) Money.format(state.summary.totalExpenseMinor) else "—", Modifier.weight(1f))
+                        Stat("Income", if (showCurrentValues) Money.format(state.summary.totalIncomeMinor) else "—", Modifier.weight(1f))
+                    }
+                    HorizontalDivider()
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Net", style = MaterialTheme.typography.labelLarge)
+                        Text(if (showCurrentValues) Money.format(state.summary.netMinor) else "—", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                 }
             }
+        }
 
-            item {
-                BalanceCard(
-                    cashBalanceMinor = state.cashBalanceMinor,
-                    bankBalanceMinor = state.bankBalanceMinor,
-                    otherBalances = state.otherBalances,
-                )
-            }
+        item {
+            BalanceCard(
+                cashBalanceMinor = state.cashBalanceMinor,
+                bankBalanceMinor = state.bankBalanceMinor,
+                otherBalances = state.otherBalances,
+            )
+        }
 
-            if (state.summary.byCategory.isNotEmpty()) {
-                item { CategoryCard(state) }
-            }
+        if (showCurrentValues && state.summary.byCategory.isNotEmpty()) {
+            item { CategoryCard(state) }
+        }
 
+        item {
+            Text(
+                "Transactions (${if (showCurrentValues) state.transactions.size else 0})",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        if (!showCurrentValues || state.transactions.isEmpty()) {
             item {
                 Text(
-                    "Transactions (${state.transactions.size})",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(top = 4.dp),
+                    if (showCurrentValues) "No transactions for this month." else "Swipe to load this month.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (state.transactions.isEmpty()) {
-                item {
-                    Text(
-                        "No transactions for this month.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        } else {
+            items(state.transactions, key = { it.id }) { tx ->
+                TransactionDetailRow(
+                    tx = tx,
+                    accountName = state.accounts.firstOrNull { it.id == tx.accountId }?.name ?: "Account",
+                    toAccountName = tx.toAccountId?.let { id -> state.accounts.firstOrNull { it.id == id }?.name },
+                    categoryName = tx.categoryId?.let { id -> state.categories.firstOrNull { it.id == id }?.name },
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MonthYearSelectors(
+    month: YearMonth,
+    onSelectMonth: (YearMonth) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var monthExpanded by remember { mutableStateOf(false) }
+    var yearExpanded by remember { mutableStateOf(false) }
+    val currentYear = YearMonth.now().year
+    val years = remember(currentYear) { ((currentYear - 6)..(currentYear + 1)).toList().reversed() }
+    val months = remember {
+        (1..12).map { m -> m to YearMonth.of(2000, m).month.name.lowercase(Locale.getDefault()).replaceFirstChar { it.titlecase(Locale.getDefault()) } }
+    }
+    val monthLabel = remember(month.monthValue) {
+        YearMonth.of(2000, month.monthValue).month.name.lowercase(Locale.getDefault()).replaceFirstChar { it.titlecase(Locale.getDefault()) }
+    }
+
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        ExposedDropdownMenuBox(
+            expanded = monthExpanded,
+            onExpandedChange = { monthExpanded = !monthExpanded },
+            modifier = Modifier.weight(1f),
+        ) {
+            OutlinedTextField(
+                value = monthLabel,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Month") },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = monthExpanded) },
+                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+            )
+            ExposedDropdownMenu(expanded = monthExpanded, onDismissRequest = { monthExpanded = false }) {
+                months.forEach { (value, label) ->
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        onClick = {
+                            monthExpanded = false
+                            onSelectMonth(YearMonth.of(month.year, value))
+                        },
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                     )
                 }
-            } else {
-                items(state.transactions, key = { it.id }) { tx ->
-                    TransactionDetailRow(
-                        tx = tx,
-                        accountName = state.accounts.firstOrNull { it.id == tx.accountId }?.name ?: "Account",
-                        toAccountName = tx.toAccountId?.let { id -> state.accounts.firstOrNull { it.id == id }?.name },
-                        categoryName = tx.categoryId?.let { id -> state.categories.firstOrNull { it.id == id }?.name },
+            }
+        }
+
+        ExposedDropdownMenuBox(
+            expanded = yearExpanded,
+            onExpandedChange = { yearExpanded = !yearExpanded },
+            modifier = Modifier.weight(1f),
+        ) {
+            OutlinedTextField(
+                value = month.year.toString(),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Year") },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = yearExpanded) },
+                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+            )
+            ExposedDropdownMenu(expanded = yearExpanded, onDismissRequest = { yearExpanded = false }) {
+                years.forEach { year ->
+                    DropdownMenuItem(
+                        text = { Text(year.toString()) },
+                        onClick = {
+                            yearExpanded = false
+                            onSelectMonth(YearMonth.of(year, month.monthValue))
+                        },
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                     )
                 }
             }

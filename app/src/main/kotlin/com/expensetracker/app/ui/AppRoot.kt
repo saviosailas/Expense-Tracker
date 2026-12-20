@@ -76,6 +76,9 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                 MonthDetailsScreen(
                     state = state,
                     onBack = { backStack.removeLastOrNull() },
+                    onPrevMonth = vm::previousMonth,
+                    onNextMonth = vm::nextMonth,
+                    onSelectMonth = vm::selectMonth,
                 )
             }
             entry<SettingsRoute> {

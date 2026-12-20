@@ -49,17 +49,34 @@ class MonthDetailsViewModel(
     observeAccountBalances: ObserveAccountBalancesUseCase,
 ) : ViewModel() {
 
-    private val currentMonth = YearMonth.now()
+    private val selectedMonth = MutableStateFlow(YearMonth.now())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val monthTransactions = selectedMonth.flatMapLatest { observeMonthTransactions(it) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val monthSummary = selectedMonth.flatMapLatest { getMonthlySummary(it) }
 
     val uiState: StateFlow<MonthDetailsUiState> = combine(
-        getMonthlySummary(currentMonth),
+        selectedMonth,
+        monthSummary,
         observeAccountBalances(),
-        observeMonthTransactions(currentMonth),
+        monthTransactions,
         observeAllAccounts(),
         observeCategories(),
-    ) { summary, balances, txs, accounts, categories ->
+    ) { values ->
+        val month = values[0] as YearMonth
+        val summary = values[1] as MonthlySummary
+        @Suppress("UNCHECKED_CAST")
+        val balances = values[2] as List<AccountBalance>
+        @Suppress("UNCHECKED_CAST")
+        val txs = values[3] as List<Transaction>
+        @Suppress("UNCHECKED_CAST")
+        val accounts = values[4] as List<Account>
+        @Suppress("UNCHECKED_CAST")
+        val categories = values[5] as List<Category>
         MonthDetailsUiState(
-            selectedMonth = currentMonth,
+            selectedMonth = month,
             summary = summary,
             accountBalances = balances,
             transactions = txs,
@@ -71,6 +88,10 @@ class MonthDetailsViewModel(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = MonthDetailsUiState(),
     )
+
+    fun previousMonth() { selectedMonth.value = selectedMonth.value.minusMonths(1) }
+    fun nextMonth() { selectedMonth.value = selectedMonth.value.plusMonths(1) }
+    fun selectMonth(month: YearMonth) { selectedMonth.value = month }
 
     companion object {
         fun factory(
