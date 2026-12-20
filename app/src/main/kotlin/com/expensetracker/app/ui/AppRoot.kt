@@ -19,6 +19,7 @@ import com.expensetracker.app.ui.dashboard.DashboardScreen
 import com.expensetracker.app.ui.dashboard.DashboardViewModel
 import com.expensetracker.app.ui.navigation.AddEditTransactionRoute
 import com.expensetracker.app.ui.navigation.BackupRoute
+import com.expensetracker.app.ui.navigation.ActivityRoute
 import com.expensetracker.app.ui.navigation.DashboardRoute
 import com.expensetracker.app.ui.navigation.InsightsRoute
 import com.expensetracker.app.ui.navigation.MonthDetailsRoute
@@ -29,6 +30,8 @@ import com.expensetracker.app.ui.insights.InsightsScreen
 import com.expensetracker.app.ui.insights.InsightsViewModel
 import com.expensetracker.app.ui.settings.SettingsScreen
 import com.expensetracker.app.ui.settings.SettingsViewModel
+import com.expensetracker.app.ui.activity.ActivityScreen
+import com.expensetracker.app.ui.activity.ActivityViewModel
 
 @Composable
 fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
@@ -63,6 +66,7 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                     onOpenSettings = { backStack.add(SettingsRoute) },
                     onOpenDetails = { backStack.add(MonthDetailsRoute) },
                     onOpenInsights = { backStack.add(InsightsRoute) },
+                    onOpenActivity = { backStack.add(ActivityRoute) },
                     onToggleReveal = vm::toggleAmountsRevealed,
                 )
             }
@@ -101,6 +105,25 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                     onBack = { backStack.removeLastOrNull() },
                     onRangeChange = vm::setRange,
                     onSelectMonth = vm::selectMonth,
+                )
+            }
+            entry<ActivityRoute> {
+                val vm: ActivityViewModel = viewModel(
+                    factory = ActivityViewModel.factory(
+                        repository = container.repository,
+                        observeAllAccounts = container.observeAllAccounts,
+                        observeCategories = container.observeCategories,
+                    )
+                )
+                val state by vm.uiState.collectAsStateWithLifecycle()
+                ActivityScreen(
+                    state = state,
+                    onBack = { backStack.removeLastOrNull() },
+                    onQueryChange = vm::onQueryChange,
+                    onTypeFilterChange = vm::onTypeFilterChange,
+                    onDateSelected = vm::onDateSelected,
+                    onEditTransaction = { id -> backStack.add(AddEditTransactionRoute(id)) },
+                    onClearFilters = vm::clearFilters,
                 )
             }
             entry<SettingsRoute> {

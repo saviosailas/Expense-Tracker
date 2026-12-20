@@ -9,6 +9,9 @@
     <string name="add">Hinzufügen</string>
 
     <!-- Dashboard -->
+    <string name="greeting_morning">Guten Morgen</string>
+    <string name="greeting_afternoon">Guten Tag</string>
+    <string name="greeting_evening">Guten Abend</string>
     <string name="current_status">Aktueller Stand</string>
     <string name="this_month">Dieser Monat</string>
     <string name="amounts_visible">Beträge sichtbar</string>

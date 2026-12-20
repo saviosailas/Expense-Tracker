@@ -20,3 +20,6 @@ data object MonthDetailsRoute : NavKey
 
 @Serializable
 data object InsightsRoute : NavKey
+
+@Serializable
+data object ActivityRoute : NavKey
