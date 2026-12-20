@@ -1,3 +1,125 @@
 <resources>
-    <string name="app_name">ExpenseTracker</string>
+    <string name="app_name">Geld</string>
+
+    <!-- Common -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="save">Save</string>
+    <string name="add">Add</string>
+
+    <!-- Dashboard -->
+    <string name="current_status">Current status</string>
+    <string name="this_month">This month</string>
+    <string name="amounts_visible">Amounts visible</string>
+    <string name="amounts_hidden">Amounts hidden</string>
+    <string name="spent">Spent</string>
+    <string name="income">Income</string>
+    <string name="net">Net</string>
+    <string name="more_details">More details</string>
+    <string name="more_details_subtitle">Balances, categories &amp; transactions</string>
+    <string name="settings">Settings</string>
+    <string name="settings_subtitle">Categories, accounts &amp; backup</string>
+    <string name="add_transaction">Add transaction</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+
+    <!-- Month details -->
+    <string name="monthly_details">Monthly details</string>
+    <string name="month">Month</string>
+    <string name="year">Year</string>
+    <string name="balances">Balances</string>
+    <string name="current_balances_hint">Current balances across your accounts.</string>
+    <string name="cash_in_hand">Cash in hand</string>
+    <string name="bank_account">Bank account</string>
+    <string name="other_accounts">Other accounts</string>
+    <string name="spending_by_category">Spending by category</string>
+    <string name="transactions_count">Transactions (%1$d)</string>
+    <string name="no_transactions_this_month">No transactions for this month.</string>
+    <string name="swipe_to_load_month">Swipe to load this month.</string>
+    <string name="uncategorized">Uncategorized</string>
+    <string name="account_fallback">Account</string>
+
+    <!-- Add/Edit transaction -->
+    <string name="edit_transaction">Edit transaction</string>
+    <string name="new_transaction">New transaction</string>
+    <string name="amount_inr">Amount (₹)</string>
+    <string name="amount_placeholder">0.00</string>
+    <string name="type">Type</string>
+    <string name="expense_debit">Expense (debit)</string>
+    <string name="income_credit">Income (credit)</string>
+    <string name="transfer_atm">Transfer / ATM</string>
+    <string name="transaction_type_hint">Default is Expense because most entries are debits. Pick Transfer for ATM withdrawals, cash deposits, or moves between your own accounts.</string>
+    <string name="from_account">From account</string>
+    <string name="account">Account</string>
+    <string name="to_account_transfer_hint">To account (for transfer / ATM / deposit)</string>
+    <string name="none">None</string>
+    <string name="category">Category</string>
+    <string name="transfer_no_category">Category is not needed for transfers.</string>
+    <string name="note_optional">Note (optional)</string>
+    <string name="date_time">Date &amp; time</string>
+    <string name="date">Date</string>
+    <string name="time">Time</string>
+    <string name="pick_date">Pick date</string>
+    <string name="pick_time">Pick time</string>
+    <string name="save_changes">Save changes</string>
+    <string name="save_transaction">Save transaction</string>
+
+    <!-- Settings -->
+    <string name="accounts">Accounts</string>
+    <string name="accounts_subtitle">Add bank, card, cash or other accounts. These appear when adding transactions.</string>
+    <string name="categories">Categories</string>
+    <string name="categories_subtitle">Default categories are locked. You can add your own and edit or delete them.</string>
+    <string name="backup_restore">Backup &amp; restore</string>
+    <string name="backup_restore_subtitle">Export or import all your data</string>
+    <string name="add_category">Add category</string>
+    <string name="rename_category">Rename category</string>
+    <string name="category_name">Category name</string>
+    <string name="add_account">Add account</string>
+    <string name="edit_account">Edit account</string>
+    <string name="account_name">Account name</string>
+    <string name="archive_account_confirm">Tap delete again to archive</string>
+    <string name="delete_category_confirm">Tap delete again to remove</string>
+    <string name="default_label">Default</string>
+    <string name="custom_label">Custom</string>
+    <string name="default_category_locked">Default category (locked)</string>
+    <string name="edit_category">Edit category</string>
+    <string name="delete_category">Delete category</string>
+    <string name="archive_account">Archive account</string>
+    <string name="add_title">Add %1$s</string>
+
+    <!-- Backup -->
+    <string name="private_by_design">Private by design</string>
+    <string name="private_by_design_body">Your data never leaves this device. Backups are written only to the location you choose — nothing is uploaded.</string>
+    <string name="export_data">Export data</string>
+    <string name="export_data_body">Save a complete backup of your data as a .zip file.</string>
+    <string name="export_counts">%1$d transactions · %2$d accounts · %3$d categories</string>
+    <string name="export_estimate">Estimated size: %1$s · usually finishes in a few seconds</string>
+    <string name="export_backup">Export backup</string>
+    <string name="import_data">Import data</string>
+    <string name="import_data_body">Restore transactions, accounts and categories from a backup file created by this app.</string>
+    <string name="import_warning">Warning: importing replaces all current data on this device.</string>
+    <string name="import_backup">Import backup</string>
+    <string name="about_backup_format">About the backup format</string>
+    <string name="about_backup_format_body">A compressed .zip file with a SHA-256 checksum. It includes every transaction with its exact date and time, accounts, categories and any edits. Works the same for a month or six years of data.</string>
+    <string name="import_backup_title">Import backup?</string>
+    <string name="import_backup_confirm_body">This will replace all transactions, accounts and categories currently on this device. This can\'t be undone. Export a backup first if you want to keep your current data.</string>
+    <string name="choose_backup_file">Choose backup file</string>
+    <string name="exporting_backup">Exporting backup</string>
+    <string name="importing_backup">Importing backup</string>
+    <string name="percent_of_records">%1$d%% · %2$d of %3$d records</string>
+    <string name="about_remaining">About %1$s remaining</string>
+    <string name="keep_app_open">Please keep the app open until it finishes.</string>
+    <string name="eta_seconds">%1$d sec</string>
+    <string name="eta_minutes_seconds">%1$d min %2$d sec</string>
+
+    <!-- Backup stages -->
+    <string name="stage_preparing">Preparing your backup…</string>
+    <string name="stage_writing_accounts">Saving accounts…</string>
+    <string name="stage_writing_categories">Saving categories…</string>
+    <string name="stage_writing_transactions">Saving transactions…</string>
+    <string name="stage_reading">Reading backup file…</string>
+    <string name="stage_validating">Checking backup integrity…</string>
+    <string name="stage_restoring">Restoring your data…</string>
+    <string name="stage_finishing">Finishing up…</string>
 </resources>

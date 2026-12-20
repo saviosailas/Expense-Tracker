@@ -114,10 +114,10 @@ fun MonthDetailsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Monthly details") },
+                title = { Text("Monatsdetails") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
                     }
                 }
             )
@@ -177,12 +177,12 @@ private fun MonthDetailsPage(
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(state.selectedMonth.label(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Stat("Spent", if (showCurrentValues) Money.format(state.summary.totalExpenseMinor) else "—", Modifier.weight(1f))
-                        Stat("Income", if (showCurrentValues) Money.format(state.summary.totalIncomeMinor) else "—", Modifier.weight(1f))
+                        Stat("Ausgaben", if (showCurrentValues) Money.format(state.summary.totalExpenseMinor) else "—", Modifier.weight(1f))
+                        Stat("Einnahmen", if (showCurrentValues) Money.format(state.summary.totalIncomeMinor) else "—", Modifier.weight(1f))
                     }
                     HorizontalDivider()
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Net", style = MaterialTheme.typography.labelLarge)
+                        Text("Saldo", style = MaterialTheme.typography.labelLarge)
                         Text(if (showCurrentValues) Money.format(state.summary.netMinor) else "—", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -203,7 +203,7 @@ private fun MonthDetailsPage(
 
         item {
             Text(
-                "Transactions (${if (showCurrentValues) state.transactions.size else 0})",
+                "Buchungen (${if (showCurrentValues) state.transactions.size else 0})",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 4.dp),
@@ -212,7 +212,7 @@ private fun MonthDetailsPage(
         if (!showCurrentValues || state.transactions.isEmpty()) {
             item {
                 Text(
-                    if (showCurrentValues) "No transactions for this month." else "Swipe to load this month.",
+                    if (showCurrentValues) "Keine Buchungen in diesem Monat." else "Wischen, um diesen Monat zu laden.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -241,11 +241,16 @@ private fun MonthYearSelectors(
     var yearExpanded by remember { mutableStateOf(false) }
     val currentYear = YearMonth.now().year
     val years = remember(currentYear) { ((currentYear - 6)..(currentYear + 1)).toList().reversed() }
+    val locale = Locale.GERMANY
     val months = remember {
-        (1..12).map { m -> m to YearMonth.of(2000, m).month.name.lowercase(Locale.getDefault()).replaceFirstChar { it.titlecase(Locale.getDefault()) } }
+        (1..12).map { m ->
+            m to YearMonth.of(2000, m).format(DateTimeFormatter.ofPattern("MMMM", locale))
+                .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+        }
     }
     val monthLabel = remember(month.monthValue) {
-        YearMonth.of(2000, month.monthValue).month.name.lowercase(Locale.getDefault()).replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        YearMonth.of(2000, month.monthValue).format(DateTimeFormatter.ofPattern("MMMM", locale))
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
     }
 
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -258,7 +263,7 @@ private fun MonthYearSelectors(
                 value = monthLabel,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Month") },
+                label = { Text("Monat") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = monthExpanded) },
                 modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
             )
@@ -285,7 +290,7 @@ private fun MonthYearSelectors(
                 value = month.year.toString(),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Year") },
+                label = { Text("Jahr") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = yearExpanded) },
                 modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
             )
@@ -324,19 +329,19 @@ private fun BalanceCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Balances", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text("Kontostände", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(
-                "Current balances across your accounts.",
+                "Aktuelle Salden Ihrer Konten.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            BalanceRow(Icons.Default.Wallet, "Cash in hand", Money.format(cashBalanceMinor))
+            BalanceRow(Icons.Default.Wallet, "Bargeld", Money.format(cashBalanceMinor))
             HorizontalDivider()
-            BalanceRow(Icons.Default.AccountBalance, "Bank account", Money.format(bankBalanceMinor))
+            BalanceRow(Icons.Default.AccountBalance, "Bankkonto", Money.format(bankBalanceMinor))
             if (otherBalances.isNotEmpty()) {
                 HorizontalDivider()
                 Text(
-                    "Other accounts",
+                    "Weitere Konten",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -370,9 +375,9 @@ private fun CategoryCard(state: MonthDetailsUiState) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Spending by category", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text("Ausgaben nach Kategorie", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             state.summary.byCategory.forEach { item ->
-                val name = item.category?.name ?: "Uncategorized"
+                val name = item.category?.name ?: "Ohne Kategorie"
                 val total = state.summary.totalExpenseMinor.coerceAtLeast(1)
                 val fraction = item.totalMinor.toFloat() / total.toFloat()
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {

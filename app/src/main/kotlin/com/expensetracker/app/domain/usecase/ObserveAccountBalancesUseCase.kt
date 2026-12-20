@@ -43,6 +43,6 @@ private fun kindOrder(kind: AccountKind): Int = when (kind) {
     AccountKind.CASH -> 0
     AccountKind.BANK -> 1
     AccountKind.CARD -> 2
-    AccountKind.DIGITAL_WALLET -> 3
+    AccountKind.WALLET -> 3
     AccountKind.SAVINGS -> 4
 }

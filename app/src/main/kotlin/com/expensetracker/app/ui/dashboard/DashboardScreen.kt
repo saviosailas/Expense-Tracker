@@ -60,7 +60,7 @@ fun DashboardScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Expense Tracker", fontWeight = FontWeight.SemiBold) },
+                title = { Text("Geld", fontWeight = FontWeight.SemiBold) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                 )
@@ -70,7 +70,7 @@ fun DashboardScreen(
             ExtendedFloatingActionButton(
                 onClick = onAdd,
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Add transaction") },
+                text = { Text("Buchung hinzufügen") },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             )
@@ -85,7 +85,7 @@ fun DashboardScreen(
         ) {
             item {
                 Text(
-                    text = "Current status",
+                    text = "Aktueller Stand",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -117,7 +117,7 @@ fun MonthSelector(label: String, onPrev: () -> Unit, onNext: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FilledTonalIconButton(onClick = onPrev) {
-            Icon(Icons.Default.ChevronLeft, contentDescription = "Previous month")
+            Icon(Icons.Default.ChevronLeft, contentDescription = "Vorheriger Monat")
         }
         Text(
             text = label,
@@ -125,7 +125,7 @@ fun MonthSelector(label: String, onPrev: () -> Unit, onNext: () -> Unit) {
             fontWeight = FontWeight.Medium,
         )
         FilledTonalIconButton(onClick = onNext) {
-            Icon(Icons.Default.ChevronRight, contentDescription = "Next month")
+            Icon(Icons.Default.ChevronRight, contentDescription = "Nächster Monat")
         }
     }
 }
@@ -147,14 +147,14 @@ private fun MonthOverviewCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "This month",
+                    "Dieser Monat",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Icon(
                     imageVector = if (revealed) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                    contentDescription = if (revealed) "Amounts visible" else "Amounts hidden",
+                    contentDescription = if (revealed) "Beträge sichtbar" else "Beträge verborgen",
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
@@ -162,12 +162,12 @@ private fun MonthOverviewCard(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 OverviewStat(
                     modifier = Modifier.weight(1f),
-                    label = "Spent",
+                    label = "Ausgaben",
                     value = maskedAmount(Money.format(state.summary.totalExpenseMinor), revealed),
                 )
                 OverviewStat(
                     modifier = Modifier.weight(1f),
-                    label = "Income",
+                    label = "Einnahmen",
                     value = maskedAmount(Money.format(state.summary.totalIncomeMinor), revealed),
                 )
             }
@@ -177,7 +177,7 @@ private fun MonthOverviewCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Net", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text("Saldo", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Text(
                     text = maskedAmount(Money.format(state.summary.netMinor), revealed),
                     style = MaterialTheme.typography.titleLarge,
@@ -214,9 +214,9 @@ private fun DetailsCard(onClick: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text("More details", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text("Mehr Details", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Balances, categories & transactions",
+                    "Kontostände, Kategorien & Buchungen",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -255,9 +255,9 @@ private fun SettingsCard(onClick: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text("Settings", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text("Einstellungen", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Categories, accounts & backup",
+                    "Kategorien, Konten & Sicherung",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

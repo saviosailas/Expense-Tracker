@@ -127,13 +127,12 @@ class AddEditTransactionViewModel(
     }
 
     fun onAmountChange(value: String) {
-        // Accept digits and a single decimal point. Ignore grouping characters.
-        // Keep at most 2 decimal digits to match paise storage.
-        val cleaned = value.replace(",", "")
+        // Accept digits and one decimal separator (. or ,) for German input feel.
+        // Store normalized dot-decimal; ignore grouping characters/spaces.
         val filtered = buildString {
             var dotSeen = false
             var decimals = 0
-            for (c in cleaned) {
+            for (c in value) {
                 when {
                     c.isDigit() -> {
                         if (dotSeen) {
@@ -145,10 +144,12 @@ class AddEditTransactionViewModel(
                             append(c)
                         }
                     }
-                    c == '.' && !dotSeen -> {
-                        append(c)
+                    (c == '.' || c == ',') && !dotSeen -> {
+                        append('.')
                         dotSeen = true
                     }
+                    c == ' ' || c == '\u00A0' -> Unit // ignore separators/spaces
+                    else -> Unit
                 }
             }
         }

@@ -79,10 +79,10 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text("Einstellungen") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
                     }
                 }
             )
@@ -93,7 +93,7 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item { SectionHeader(title = "Accounts", subtitle = "Add bank, card, cash or other accounts. These appear when adding transactions.", onAdd = { showAddAccount = true }) }
+            item { SectionHeader(title = "Konten", subtitle = "Bank-, Karten-, Bargeld- oder andere Konten hinzufügen. Diese erscheinen beim Erfassen von Buchungen.", onAdd = { showAddAccount = true }) }
             items(state.accounts, key = { "acc-${it.id}" }) { account ->
                 AccountRow(
                     account = account,
@@ -102,7 +102,7 @@ fun SettingsScreen(
                 )
             }
             item { Spacer(Modifier.height(8.dp)) }
-            item { SectionHeader(title = "Categories", subtitle = "Default categories are locked. You can add your own and edit or delete them.", onAdd = { showAddCategory = true }) }
+            item { SectionHeader(title = "Kategorien", subtitle = "Standardkategorien sind geschützt. Eigene Kategorien können hinzugefügt, umbenannt oder gelöscht werden.", onAdd = { showAddCategory = true }) }
             items(state.categories, key = { "cat-${it.id}" }) { category ->
                 CategoryRow(
                     category = category,
@@ -124,9 +124,9 @@ fun SettingsScreen(
                         Icon(Icons.Default.Backup, contentDescription = null)
                         Spacer(Modifier.size(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Backup & restore", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text("Sicherung & Wiederherstellung", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "Export or import all your data",
+                                "Alle Daten exportieren oder importieren",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -145,38 +145,38 @@ fun SettingsScreen(
 
     if (showAddCategory) {
         CategoryDialog(
-            title = "Add category",
+            title = "Kategorie hinzufügen",
             initialName = "",
-            confirmLabel = "Add",
+            confirmLabel = "Hinzufügen",
             onDismiss = { showAddCategory = false },
             onConfirm = { name -> onAddCategory(name); showAddCategory = false },
         )
     }
     editCategory?.let { cat ->
         CategoryDialog(
-            title = "Rename category",
+            title = "Kategorie umbenennen",
             initialName = cat.name,
-            confirmLabel = "Save",
+            confirmLabel = "Speichern",
             onDismiss = { editCategory = null },
             onConfirm = { name -> onRenameCategory(cat, name); editCategory = null },
         )
     }
     if (showAddAccount) {
         AccountDialog(
-            title = "Add account",
+            title = "Konto hinzufügen",
             initialName = "",
             initialKind = AccountKind.BANK,
-            confirmLabel = "Add",
+            confirmLabel = "Hinzufügen",
             onDismiss = { showAddAccount = false },
             onConfirm = { name, kind -> onAddAccount(name, kind); showAddAccount = false },
         )
     }
     editAccount?.let { acc ->
         AccountDialog(
-            title = "Edit account",
+            title = "Konto bearbeiten",
             initialName = acc.name,
             initialKind = acc.kind,
-            confirmLabel = "Save",
+            confirmLabel = "Speichern",
             onDismiss = { editAccount = null },
             onConfirm = { name, kind -> onUpdateAccount(acc, name, kind); editAccount = null },
         )
@@ -191,7 +191,7 @@ private fun SectionHeader(title: String, subtitle: String, onAdd: () -> Unit) {
             Spacer(Modifier.height(2.dp))
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        IconButton(onClick = onAdd) { Icon(Icons.Default.Add, contentDescription = "Add $title") }
+        IconButton(onClick = onAdd) { Icon(Icons.Default.Add, contentDescription = "$title hinzufügen") }
     }
 }
 
@@ -203,11 +203,11 @@ private fun AccountRow(account: Account, onEdit: () -> Unit, onArchive: () -> Un
             Column(modifier = Modifier.weight(1f)) {
                 Text(account.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                 Text(account.kind.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (confirmArchive) Text("Tap delete again to archive", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                if (confirmArchive) Text("Erneut tippen zum Archivieren", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
             }
-            IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit account") }
+            IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Konto bearbeiten") }
             IconButton(onClick = { if (confirmArchive) onArchive() else confirmArchive = true }) {
-                Icon(Icons.Default.DeleteOutline, contentDescription = "Archive account", tint = if (confirmArchive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Default.DeleteOutline, contentDescription = "Konto archivieren", tint = if (confirmArchive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -220,15 +220,15 @@ private fun CategoryRow(category: Category, onEdit: () -> Unit, onDelete: () -> 
         Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(category.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                Text(if (category.isDefault) "Default" else "Custom", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (confirmDelete) Text("Tap delete again to remove", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                Text(if (category.isDefault) "Standard" else "Benutzerdefiniert", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (confirmDelete) Text("Erneut tippen zum Löschen", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
             }
             if (category.isDefault) {
-                Icon(Icons.Default.Lock, contentDescription = "Default category (locked)", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(12.dp).size(20.dp))
+                Icon(Icons.Default.Lock, contentDescription = "Standardkategorie (geschützt)", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(12.dp).size(20.dp))
             } else {
-                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit category") }
+                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Kategorie bearbeiten") }
                 IconButton(onClick = { if (confirmDelete) onDelete() else confirmDelete = true }) {
-                    Icon(Icons.Default.DeleteOutline, contentDescription = "Delete category", tint = if (confirmDelete) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Default.DeleteOutline, contentDescription = "Kategorie löschen", tint = if (confirmDelete) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -251,13 +251,13 @@ private fun CategoryDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Category name") },
+                label = { Text("Kategoriename") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
         },
         confirmButton = { TextButton(onClick = { onConfirm(name) }) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
     )
 }
 
@@ -294,6 +294,6 @@ private fun AccountDialog(
             }
         },
         confirmButton = { TextButton(onClick = { onConfirm(name, kind) }) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
     )
 }

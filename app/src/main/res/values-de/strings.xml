@@ -1,0 +1,125 @@
+<resources>
+    <string name="app_name">Geld</string>
+
+    <!-- Common -->
+    <string name="back">Zurück</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="ok">OK</string>
+    <string name="save">Speichern</string>
+    <string name="add">Hinzufügen</string>
+
+    <!-- Dashboard -->
+    <string name="current_status">Aktueller Stand</string>
+    <string name="this_month">Dieser Monat</string>
+    <string name="amounts_visible">Beträge sichtbar</string>
+    <string name="amounts_hidden">Beträge verborgen</string>
+    <string name="spent">Ausgaben</string>
+    <string name="income">Einnahmen</string>
+    <string name="net">Saldo</string>
+    <string name="more_details">Mehr Details</string>
+    <string name="more_details_subtitle">Kontostände, Kategorien &amp; Buchungen</string>
+    <string name="settings">Einstellungen</string>
+    <string name="settings_subtitle">Kategorien, Konten &amp; Sicherung</string>
+    <string name="add_transaction">Buchung hinzufügen</string>
+    <string name="previous_month">Vorheriger Monat</string>
+    <string name="next_month">Nächster Monat</string>
+
+    <!-- Month details -->
+    <string name="monthly_details">Monatsdetails</string>
+    <string name="month">Monat</string>
+    <string name="year">Jahr</string>
+    <string name="balances">Kontostände</string>
+    <string name="current_balances_hint">Aktuelle Salden Ihrer Konten.</string>
+    <string name="cash_in_hand">Bargeld</string>
+    <string name="bank_account">Bankkonto</string>
+    <string name="other_accounts">Weitere Konten</string>
+    <string name="spending_by_category">Ausgaben nach Kategorie</string>
+    <string name="transactions_count">Buchungen (%1$d)</string>
+    <string name="no_transactions_this_month">Keine Buchungen in diesem Monat.</string>
+    <string name="swipe_to_load_month">Wischen, um diesen Monat zu laden.</string>
+    <string name="uncategorized">Ohne Kategorie</string>
+    <string name="account_fallback">Konto</string>
+
+    <!-- Add/Edit transaction -->
+    <string name="edit_transaction">Buchung bearbeiten</string>
+    <string name="new_transaction">Neue Buchung</string>
+    <string name="amount_inr">Betrag (₹)</string>
+    <string name="amount_placeholder">0.00</string>
+    <string name="type">Art</string>
+    <string name="expense_debit">Ausgabe (Soll)</string>
+    <string name="income_credit">Einnahme (Haben)</string>
+    <string name="transfer_atm">Umbuchung / Geldautomat</string>
+    <string name="transaction_type_hint">Standard ist Ausgabe, da die meisten Buchungen Abbuchungen sind. Wählen Sie Umbuchung für Geldautomaten, Bareinzahlungen oder Überträge zwischen eigenen Konten.</string>
+    <string name="from_account">Von Konto</string>
+    <string name="account">Konto</string>
+    <string name="to_account_transfer_hint">Auf Konto (für Umbuchung / Geldautomat / Einzahlung)</string>
+    <string name="none">Keins</string>
+    <string name="category">Kategorie</string>
+    <string name="transfer_no_category">Für Umbuchungen wird keine Kategorie benötigt.</string>
+    <string name="note_optional">Notiz (optional)</string>
+    <string name="date_time">Datum &amp; Uhrzeit</string>
+    <string name="date">Datum</string>
+    <string name="time">Uhrzeit</string>
+    <string name="pick_date">Datum wählen</string>
+    <string name="pick_time">Uhrzeit wählen</string>
+    <string name="save_changes">Änderungen speichern</string>
+    <string name="save_transaction">Buchung speichern</string>
+
+    <!-- Settings -->
+    <string name="accounts">Konten</string>
+    <string name="accounts_subtitle">Bank-, Karten-, Bargeld- oder andere Konten hinzufügen. Diese erscheinen beim Erfassen von Buchungen.</string>
+    <string name="categories">Kategorien</string>
+    <string name="categories_subtitle">Standardkategorien sind geschützt. Eigene Kategorien können hinzugefügt, umbenannt oder gelöscht werden.</string>
+    <string name="backup_restore">Sicherung &amp; Wiederherstellung</string>
+    <string name="backup_restore_subtitle">Alle Daten exportieren oder importieren</string>
+    <string name="add_category">Kategorie hinzufügen</string>
+    <string name="rename_category">Kategorie umbenennen</string>
+    <string name="category_name">Kategoriename</string>
+    <string name="add_account">Konto hinzufügen</string>
+    <string name="edit_account">Konto bearbeiten</string>
+    <string name="account_name">Kontoname</string>
+    <string name="archive_account_confirm">Erneut tippen zum Archivieren</string>
+    <string name="delete_category_confirm">Erneut tippen zum Löschen</string>
+    <string name="default_label">Standard</string>
+    <string name="custom_label">Benutzerdefiniert</string>
+    <string name="default_category_locked">Standardkategorie (geschützt)</string>
+    <string name="edit_category">Kategorie bearbeiten</string>
+    <string name="delete_category">Kategorie löschen</string>
+    <string name="archive_account">Konto archivieren</string>
+    <string name="add_title">%1$s hinzufügen</string>
+
+    <!-- Backup -->
+    <string name="private_by_design">Privat by Design</string>
+    <string name="private_by_design_body">Ihre Daten verlassen dieses Gerät nicht. Sicherungen werden nur an dem von Ihnen gewählten Ort gespeichert — nichts wird hochgeladen.</string>
+    <string name="export_data">Daten exportieren</string>
+    <string name="export_data_body">Speichern Sie eine vollständige Sicherung Ihrer Daten als .zip-Datei.</string>
+    <string name="export_counts">%1$d Buchungen · %2$d Konten · %3$d Kategorien</string>
+    <string name="export_estimate">Geschätzte Größe: %1$s · dauert meist nur wenige Sekunden</string>
+    <string name="export_backup">Sicherung exportieren</string>
+    <string name="import_data">Daten importieren</string>
+    <string name="import_data_body">Stellen Sie Buchungen, Konten und Kategorien aus einer von dieser App erstellten Sicherung wieder her.</string>
+    <string name="import_warning">Hinweis: Beim Import werden alle aktuellen Daten auf diesem Gerät ersetzt.</string>
+    <string name="import_backup">Sicherung importieren</string>
+    <string name="about_backup_format">Zum Sicherungsformat</string>
+    <string name="about_backup_format_body">Eine komprimierte .zip-Datei mit SHA-256-Prüfsumme. Enthält jede Buchung mit Datum und Uhrzeit, Konten, Kategorien und alle Änderungen. Funktioniert für einen Monat ebenso wie für sechs Jahre Daten.</string>
+    <string name="import_backup_title">Sicherung importieren?</string>
+    <string name="import_backup_confirm_body">Dadurch werden alle Buchungen, Konten und Kategorien auf diesem Gerät ersetzt. Dies kann nicht rückgängig gemacht werden. Exportieren Sie zuerst eine Sicherung, wenn Sie Ihre aktuellen Daten behalten möchten.</string>
+    <string name="choose_backup_file">Sicherungsdatei wählen</string>
+    <string name="exporting_backup">Sicherung wird exportiert</string>
+    <string name="importing_backup">Sicherung wird importiert</string>
+    <string name="percent_of_records">%1$d%% · %2$d von %3$d Einträgen</string>
+    <string name="about_remaining">Ca. %1$s verbleibend</string>
+    <string name="keep_app_open">Bitte lassen Sie die App geöffnet, bis der Vorgang abgeschlossen ist.</string>
+    <string name="eta_seconds">%1$d Sek.</string>
+    <string name="eta_minutes_seconds">%1$d Min. %2$d Sek.</string>
+
+    <!-- Backup stages -->
+    <string name="stage_preparing">Sicherung wird vorbereitet…</string>
+    <string name="stage_writing_accounts">Konten werden gespeichert…</string>
+    <string name="stage_writing_categories">Kategorien werden gespeichert…</string>
+    <string name="stage_writing_transactions">Buchungen werden gespeichert…</string>
+    <string name="stage_reading">Sicherungsdatei wird gelesen…</string>
+    <string name="stage_validating">Sicherung wird geprüft…</string>
+    <string name="stage_restoring">Daten werden wiederhergestellt…</string>
+    <string name="stage_finishing">Wird abgeschlossen…</string>
+</resources>

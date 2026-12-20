@@ -6,13 +6,15 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())
-private val dateFormatter = DateTimeFormatter.ofPattern("EEE, dd MMM yyyy", Locale.getDefault())
-private val timeFormatter = DateTimeFormatter.ofPattern("hh:mm a", Locale.getDefault())
-private val shortDateFormatter = DateTimeFormatter.ofPattern("dd MMM", Locale.getDefault())
+private val german = Locale.GERMANY
 
-fun YearMonth.label(): String = this.format(monthFormatter)
+private val monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", german)
+private val dateFormatter = DateTimeFormatter.ofPattern("EEE, dd. MMM yyyy", german)
+private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", german)
+private val shortDateFormatter = DateTimeFormatter.ofPattern("dd. MMM", german)
+
+fun YearMonth.label(): String = this.format(monthFormatter).replaceFirstChar { if (it.isLowerCase()) it.titlecase(german) else it.toString() }
 fun LocalDateTime.dateLabel(): String = this.toLocalDate().format(dateFormatter)
 fun LocalDateTime.timeLabel(): String = this.format(timeFormatter)
-fun LocalDateTime.shortLabel(): String = this.format(DateTimeFormatter.ofPattern("dd MMM, hh:mm a", Locale.getDefault()))
+fun LocalDateTime.shortLabel(): String = this.format(DateTimeFormatter.ofPattern("dd. MMM, HH:mm", german))
 fun LocalDate.shortLabel(): String = this.format(shortDateFormatter)

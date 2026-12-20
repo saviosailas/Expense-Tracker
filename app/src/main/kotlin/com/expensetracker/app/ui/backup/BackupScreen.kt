@@ -79,10 +79,10 @@ fun BackupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Backup & restore", fontWeight = FontWeight.SemiBold) },
+                title = { Text("Sicherung & Wiederherstellung", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
                     }
                 },
             )
@@ -101,8 +101,8 @@ fun BackupScreen(
             item {
                 InfoCard(
                     icon = { Icon(Icons.Default.Lock, contentDescription = null) },
-                    title = "Private by design",
-                    body = "Your data never leaves this device. Backups are written only to the location you choose — nothing is uploaded.",
+                    title = "Privat by Design",
+                    body = "Ihre Daten verlassen dieses Gerät nicht. Sicherungen werden nur an dem von Ihnen gewählten Ort gespeichert — nichts wird hochgeladen.",
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                 )
             }
@@ -131,8 +131,8 @@ fun BackupScreen(
             item {
                 InfoCard(
                     icon = { Icon(Icons.Default.Info, contentDescription = null) },
-                    title = "About the backup format",
-                    body = "A compressed .zip file with a SHA-256 checksum. It includes every transaction with its exact date and time, accounts, categories and any edits. Works the same for a month or six years of data.",
+                    title = "Zum Sicherungsformat",
+                    body = "Eine komprimierte .zip-Datei mit SHA-256-Prüfsumme. Enthält jede Buchung mit Datum und Uhrzeit, Konten, Kategorien und alle Änderungen. Funktioniert für einen Monat ebenso wie für sechs Jahre Daten.",
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 )
             }
@@ -145,11 +145,11 @@ fun BackupScreen(
         AlertDialog(
             onDismissRequest = viewModel::dismissImportConfirmation,
             icon = { Icon(Icons.Default.FileDownload, contentDescription = null) },
-            title = { Text("Import backup?") },
+            title = { Text("Sicherung importieren?") },
             text = {
                 Text(
-                    "This will replace all transactions, accounts and categories currently on this device. " +
-                        "This can't be undone. Export a backup first if you want to keep your current data.",
+                    "Dadurch werden alle Buchungen, Konten und Kategorien auf diesem Gerät ersetzt. " +
+                        "Dies kann nicht rückgängig gemacht werden. Exportieren Sie zuerst eine Sicherung, wenn Sie Ihre aktuellen Daten behalten möchten.",
                 )
             },
             confirmButton = {
@@ -160,10 +160,10 @@ fun BackupScreen(
                             arrayOf("application/zip", "application/octet-stream", "*/*"),
                         )
                     },
-                ) { Text("Choose backup file") }
+                ) { Text("Sicherungsdatei wählen") }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::dismissImportConfirmation) { Text("Cancel") }
+                TextButton(onClick = viewModel::dismissImportConfirmation) { Text("Abbrechen") }
             },
         )
     }
@@ -194,26 +194,26 @@ private fun ExportCard(
                     modifier = Modifier.size(28.dp),
                 )
                 Spacer(Modifier.size(12.dp))
-                Text("Export data", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text("Daten exportieren", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             }
             Text(
-                "Save a complete backup of your data as a .zip file.",
+                "Speichern Sie eine vollständige Sicherung Ihrer Daten als .zip-Datei.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                "$transactionCount transactions · $accountCount accounts · $categoryCount categories",
+                "$transactionCount Buchungen · $accountCount Konten · $categoryCount Kategorien",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                "Estimated size: ${estimateSize(transactionCount)} · usually finishes in a few seconds",
+                "Geschätzte Größe: ${estimateSize(transactionCount)} · dauert meist nur wenige Sekunden",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(4.dp))
             FilledTonalButton(onClick = onExport, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                Text("Export backup")
+                Text("Sicherung exportieren")
             }
         }
     }
@@ -234,21 +234,21 @@ private fun ImportCard(enabled: Boolean, onImport: () -> Unit) {
                     modifier = Modifier.size(28.dp),
                 )
                 Spacer(Modifier.size(12.dp))
-                Text("Import data", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text("Daten importieren", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             }
             Text(
-                "Restore transactions, accounts and categories from a backup file created by this app.",
+                "Stellen Sie Buchungen, Konten und Kategorien aus einer von dieser App erstellten Sicherung wieder her.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                "Warning: importing replaces all current data on this device.",
+                "Hinweis: Beim Import werden alle aktuellen Daten auf diesem Gerät ersetzt.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
             Spacer(Modifier.height(4.dp))
             OutlinedButton(onClick = onImport, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                Text("Import backup")
+                Text("Sicherung importieren")
             }
         }
     }
@@ -290,7 +290,7 @@ private fun ProgressDialog(state: BackupUiState) {
             )
         },
         title = {
-            Text(if (state.operation == BackupOperation.EXPORT) "Exporting backup" else "Importing backup")
+            Text(if (state.operation == BackupOperation.EXPORT) "Sicherung wird exportiert" else "Sicherung wird importiert")
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -306,7 +306,7 @@ private fun ProgressDialog(state: BackupUiState) {
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
-                        text = "${progress.percent}% · ${progress.processed} of ${progress.total} records",
+                        text = "${progress.percent}% · ${progress.processed} von ${progress.total} Einträgen",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -314,7 +314,7 @@ private fun ProgressDialog(state: BackupUiState) {
                 val eta = progress?.etaMillis
                 if (eta != null && eta > 0) {
                     Text(
-                        text = "About ${formatEta(eta)} remaining",
+                        text = "Ca. ${formatEta(eta)} verbleibend",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -328,7 +328,7 @@ private fun ProgressDialog(state: BackupUiState) {
                     )
                     Spacer(Modifier.size(6.dp))
                     Text(
-                        text = "Please keep the app open until it finishes.",
+                        text = "Bitte lassen Sie die App geöffnet, bis der Vorgang abgeschlossen ist.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -341,14 +341,14 @@ private fun ProgressDialog(state: BackupUiState) {
 }
 
 private fun stageLabel(stage: BackupStage): String = when (stage) {
-    BackupStage.PREPARING -> "Preparing your backup…"
-    BackupStage.WRITING_ACCOUNTS -> "Saving accounts…"
-    BackupStage.WRITING_CATEGORIES -> "Saving categories…"
-    BackupStage.WRITING_TRANSACTIONS -> "Saving transactions…"
-    BackupStage.READING -> "Reading backup file…"
-    BackupStage.VALIDATING -> "Checking backup integrity…"
-    BackupStage.RESTORING -> "Restoring your data…"
-    BackupStage.FINALIZING -> "Finishing up…"
+    BackupStage.PREPARING -> "Sicherung wird vorbereitet…"
+    BackupStage.WRITING_ACCOUNTS -> "Konten werden gespeichert…"
+    BackupStage.WRITING_CATEGORIES -> "Kategorien werden gespeichert…"
+    BackupStage.WRITING_TRANSACTIONS -> "Buchungen werden gespeichert…"
+    BackupStage.READING -> "Sicherungsdatei wird gelesen…"
+    BackupStage.VALIDATING -> "Sicherung wird geprüft…"
+    BackupStage.RESTORING -> "Daten werden wiederhergestellt…"
+    BackupStage.FINALIZING -> "Wird abgeschlossen…"
 }
 
 private fun estimateSize(transactions: Int): String {
@@ -363,7 +363,7 @@ private fun estimateSize(transactions: Int): String {
 private fun formatEta(millis: Long): String {
     val seconds = (millis / 1000.0).roundToInt().coerceAtLeast(1)
     return when {
-        seconds < 60 -> "$seconds sec"
-        else -> "${seconds / 60} min ${seconds % 60} sec"
+        seconds < 60 -> "$seconds Sek."
+        else -> "${seconds / 60} Min. ${seconds % 60} Sek."
     }
 }

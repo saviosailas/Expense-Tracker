@@ -2,9 +2,15 @@ package com.expensetracker.app.domain.model
 
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 import kotlin.math.abs
 
 object Money {
+    private const val INR_SYMBOL = "₹"
+    private val inrLocale = Locale.forLanguageTag("en-IN")
+
     fun parseToMinor(input: String): Long? {
         val cleaned = input.trim().replace(",", "")
         if (cleaned.isEmpty()) return null
@@ -20,17 +26,19 @@ object Money {
     }
 
     /** Formats a stored minor-unit amount for display, e.g. ₹1,00,000.50 */
-    fun format(minor: Long, symbol: String = "₹"): String {
+    fun format(minor: Long, symbol: String = INR_SYMBOL): String {
         val sign = if (minor < 0) "-" else ""
         val absMinor = abs(minor)
-        val whole = (absMinor / 100).toString()
+        val whole = (absMinor / 100)
         val frac = absMinor % 100
-        return "%s%s%s.%02d".format(sign, symbol, groupIndian(whole), frac)
+        val number = DecimalFormat("#,##,##0", DecimalFormatSymbols(inrLocale)).format(whole)
+        return "%s%s%s.%02d".format(sign, symbol, number, frac)
     }
 
     /**
      * Formats raw amount input as Indian-number-grouped text while preserving
      * an in-progress decimal entry. Accepts digits and at most one decimal point.
+     * (Kept for compatibility; UI uses IndianAmountVisualTransformation.)
      */
     fun formatAmountInput(raw: String): String {
         val cleaned = raw.replace(",", "").trim()
@@ -47,7 +55,7 @@ object Money {
                     intBuf.append(c)
                 }
                 c == '.' && !dotSeen -> dotSeen = true
-                else -> Unit // ignore anything else
+                else -> Unit
             }
         }
 
@@ -55,7 +63,7 @@ object Money {
         val normalizedInt = when {
             intDigits.isNotEmpty() -> intDigits
             dotSeen || decBuf.isNotEmpty() -> "0"
-            intBuf.isNotEmpty() -> "0" // all zeros
+            intBuf.isNotEmpty() -> "0"
             else -> ""
         }
 

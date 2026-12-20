@@ -1,22 +1,26 @@
 package com.expensetracker.app.domain.model
 
 /**
- * Coarse account category used to make transfer/withdrawal behavior "intelligent" by default.
- * - CASH: physical cash in hand / wallet
- * - BANK: current/savings/checking accounts (including UPI-linked bank)
- * - CARD: credit or debit card account
- * - SAVINGS: FD/RD or other savings instruments
- * - DIGITAL_WALLET: wallets like Paytm/PhonePe wallet balance
+ * Coarse account type used to drive transfer rules and reporting.
+ * - CASH: physical cash. Moving money from BANK -> CASH is a cash withdrawal (transfer).
+ * - BANK: checking/current/savings-like bank accounts (UPI, card debits are expenses from here).
+ * - CARD: credit card (paying the bill is a transfer from BANK -> CARD).
+ * - WALLET: prepaid wallet.
+ * - SAVINGS: longer-term savings/FD style accounts (transfers in/out, not daily spend).
  */
 enum class AccountKind(val label: String) {
-    CASH("Cash"),
-    BANK("Bank account"),
-    CARD("Credit/Debit card"),
-    SAVINGS("Savings / FD"),
-    DIGITAL_WALLET("Digital wallet");
+    CASH("Bargeld"),
+    BANK("Bankkonto"),
+    CARD("Karte"),
+    WALLET("Wallet"),
+    SAVINGS("Sparen");
 
     companion object {
-        fun fromName(name: String): AccountKind =
-            entries.firstOrNull { it.name == name } ?: BANK
+        fun fromRaw(raw: String): AccountKind = when (raw) {
+            "DIGITAL_WALLET" -> WALLET
+            else -> entries.firstOrNull { it.name == raw } ?: BANK
+        }
+
+        fun fromName(raw: String): AccountKind = fromRaw(raw)
     }
 }
