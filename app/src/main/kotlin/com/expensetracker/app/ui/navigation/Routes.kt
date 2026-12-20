@@ -14,3 +14,6 @@ data object SettingsRoute : NavKey
 
 @Serializable
 data object BackupRoute : NavKey
+
+@Serializable
+data object MonthDetailsRoute : NavKey

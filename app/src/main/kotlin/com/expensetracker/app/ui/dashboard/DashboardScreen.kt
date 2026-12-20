@@ -86,9 +86,9 @@ fun DashboardScreen(
     onPrevMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenDetails: () -> Unit,
+    onToggleReveal: () -> Unit,
 ) {
-    var showAllBalances by remember { mutableStateOf(false) }
-    var showDetails by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -128,34 +128,10 @@ fun DashboardScreen(
             item {
                 MonthOverviewCard(
                     state = state,
-                    revealed = showDetails,
+                    revealed = state.amountsRevealed,
+                    onToggleReveal = onToggleReveal,
+                    onOpenDetails = onOpenDetails,
                 )
-            }
-            item {
-                ExpandDetailsButton(
-                    expanded = showDetails,
-                    onClick = { showDetails = !showDetails },
-                )
-            }
-            item {
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = showDetails,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        BalanceOverviewCard(
-                            cashBalanceMinor = state.cashBalanceMinor,
-                            bankBalanceMinor = state.bankBalanceMinor,
-                            otherBalances = state.otherBalances,
-                            showAllBalances = showAllBalances,
-                            onToggleOthers = { showAllBalances = !showAllBalances },
-                        )
-                        if (state.summary.byCategory.isNotEmpty()) {
-                            CategoryBreakdownCard(state = state)
-                        }
-                    }
-                }
             }
             item {
                 Row(
@@ -197,7 +173,7 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun MonthSelector(label: String, onPrev: () -> Unit, onNext: () -> Unit) {
+fun MonthSelector(label: String, onPrev: () -> Unit, onNext: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -221,18 +197,35 @@ private fun MonthSelector(label: String, onPrev: () -> Unit, onNext: () -> Unit)
 private fun MonthOverviewCard(
     state: DashboardUiState,
     revealed: Boolean,
+    onToggleReveal: () -> Unit,
+    onOpenDetails: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpenDetails),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                "This month",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "This month",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                IconButton(onClick = onToggleReveal) {
+                    Icon(
+                        imageVector = if (revealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                        contentDescription = if (revealed) "Hide amounts" else "Show amounts",
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 OverviewStat(
@@ -260,22 +253,21 @@ private fun MonthOverviewCard(
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Tap for balances & categories",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
-    }
-}
-
-@Composable
-private fun ExpandDetailsButton(expanded: Boolean, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(if (expanded) "Hide details" else "Show details")
-        Spacer(Modifier.width(8.dp))
-        Icon(
-            imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-            contentDescription = null,
-        )
     }
 }
 
@@ -294,141 +286,6 @@ private fun OverviewStat(modifier: Modifier, label: String, value: String) {
 }
 
 private fun maskedAmount(value: String, revealed: Boolean): String = if (revealed) value else "₹••••"
-
-@Composable
-private fun BalanceOverviewCard(
-    cashBalanceMinor: Long,
-    bankBalanceMinor: Long,
-    otherBalances: List<AccountBalance>,
-    showAllBalances: Boolean,
-    onToggleOthers: () -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                "Balances",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                "Cash and bank only. FD/others stay separate.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            BalanceRow(
-                icon = { Icon(Icons.Default.Wallet, contentDescription = null) },
-                label = "Cash in hand",
-                amount = Money.format(cashBalanceMinor),
-            )
-            HorizontalDivider()
-            BalanceRow(
-                icon = { Icon(Icons.Default.AccountBalance, contentDescription = null) },
-                label = "Bank account",
-                amount = Money.format(bankBalanceMinor),
-            )
-
-            if (otherBalances.isNotEmpty()) {
-                OutlinedButton(onClick = onToggleOthers, modifier = Modifier.fillMaxWidth()) {
-                    Icon(
-                        if (showAllBalances) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (showAllBalances) "Hide FD / other accounts" else "Show FD / other accounts")
-                }
-                AnimatedVisibility(visible = showAllBalances, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        otherBalances.forEach { item ->
-                            BalanceRow(
-                                icon = {
-                                    Icon(
-                                        if (item.account.kind == AccountKind.SAVINGS) Icons.Default.Savings else Icons.Default.AccountBalance,
-                                        contentDescription = null,
-                                    )
-                                },
-                                label = "${item.account.name} · ${item.account.kind.label}",
-                                amount = Money.format(item.balanceMinor),
-                                subtle = true,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BalanceRow(
-    icon: @Composable () -> Unit,
-    label: String,
-    amount: String,
-    subtle: Boolean = false,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) { icon() }
-        Spacer(Modifier.width(10.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (subtle) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = amount,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
-}
-
-
-@Composable
-private fun CategoryBreakdownCard(state: DashboardUiState) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Spending by category", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            state.summary.byCategory.forEach { item ->
-                val name = item.category?.name ?: "Uncategorized"
-                val total = state.summary.totalExpenseMinor.coerceAtLeast(1)
-                val fraction = item.totalMinor.toFloat() / total.toFloat()
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(name, modifier = Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(8.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                                .height(8.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary)
-                        )
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Text(Money.format(item.totalMinor), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun TransactionRow(

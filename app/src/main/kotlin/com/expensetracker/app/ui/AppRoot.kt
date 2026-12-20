@@ -20,7 +20,10 @@ import com.expensetracker.app.ui.dashboard.DashboardViewModel
 import com.expensetracker.app.ui.navigation.AddEditTransactionRoute
 import com.expensetracker.app.ui.navigation.BackupRoute
 import com.expensetracker.app.ui.navigation.DashboardRoute
+import com.expensetracker.app.ui.navigation.MonthDetailsRoute
 import com.expensetracker.app.ui.navigation.SettingsRoute
+import com.expensetracker.app.ui.dashboard.MonthDetailsScreen
+import com.expensetracker.app.ui.dashboard.MonthDetailsViewModel
 import com.expensetracker.app.ui.settings.SettingsScreen
 import com.expensetracker.app.ui.settings.SettingsViewModel
 
@@ -59,6 +62,26 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                     onPrevMonth = vm::previousMonth,
                     onNextMonth = vm::nextMonth,
                     onOpenSettings = { backStack.add(SettingsRoute) },
+                    onOpenDetails = { backStack.add(MonthDetailsRoute) },
+                    onToggleReveal = vm::toggleAmountsRevealed,
+                )
+            }
+            entry<MonthDetailsRoute> {
+                val vm: MonthDetailsViewModel = viewModel(
+                    factory = MonthDetailsViewModel.factory(
+                        observeMonthTransactions = container.observeMonthTransactions,
+                        observeAllAccounts = container.observeAllAccounts,
+                        observeCategories = container.observeCategories,
+                        getMonthlySummary = container.getMonthlySummary,
+                        observeAccountBalances = container.observeAccountBalances,
+                    )
+                )
+                val state by vm.uiState.collectAsStateWithLifecycle()
+                MonthDetailsScreen(
+                    state = state,
+                    onBack = { backStack.removeLastOrNull() },
+                    onPrevMonth = vm::previousMonth,
+                    onNextMonth = vm::nextMonth,
                 )
             }
             entry<SettingsRoute> {

@@ -34,6 +34,7 @@ data class DashboardUiState(
     val categories: List<Category> = emptyList(),
     val summary: MonthlySummary = MonthlySummary(YearMonth.now(), 0, 0, 0, emptyList()),
     val accountBalances: List<AccountBalance> = emptyList(),
+    val amountsRevealed: Boolean = false,
     val isReady: Boolean = false,
 ) {
     val cashBalanceMinor: Long
@@ -58,6 +59,7 @@ class DashboardViewModel(
 ) : ViewModel() {
 
     private val selectedMonth = MutableStateFlow(YearMonth.now())
+    private val amountsRevealed = MutableStateFlow(false)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val monthTransactions = selectedMonth.flatMapLatest { observeMonthTransactions(it) }
@@ -72,6 +74,7 @@ class DashboardViewModel(
         observeCategories(),
         monthSummary,
         observeAccountBalances(),
+        amountsRevealed,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val month = values[0] as YearMonth
@@ -84,6 +87,7 @@ class DashboardViewModel(
         val summary = values[4] as MonthlySummary
         @Suppress("UNCHECKED_CAST")
         val balances = values[5] as List<AccountBalance>
+        val revealed = values[6] as Boolean
         DashboardUiState(
             selectedMonth = month,
             transactions = txs,
@@ -91,6 +95,7 @@ class DashboardViewModel(
             categories = categories,
             summary = summary,
             accountBalances = balances,
+            amountsRevealed = revealed,
             isReady = true,
         )
     }.stateIn(
@@ -113,6 +118,10 @@ class DashboardViewModel(
 
     fun deleteTransaction(id: Long) {
         viewModelScope.launch { deleteTransaction.invoke(id) }
+    }
+
+    fun toggleAmountsRevealed() {
+        amountsRevealed.value = !amountsRevealed.value
     }
 
     companion object {
