@@ -81,10 +81,6 @@ import java.util.Locale
 fun DashboardScreen(
     state: DashboardUiState,
     onAdd: () -> Unit,
-    onEdit: (Long) -> Unit,
-    onDelete: (Long) -> Unit,
-    onPrevMonth: () -> Unit,
-    onNextMonth: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenDetails: () -> Unit,
     onToggleReveal: () -> Unit,
@@ -115,14 +111,14 @@ fun DashboardScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                MonthSelector(
-                    label = state.selectedMonth.label(),
-                    onPrev = onPrevMonth,
-                    onNext = onNextMonth,
+                Text(
+                    text = "Current status",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             item {
@@ -132,40 +128,6 @@ fun DashboardScreen(
                     onToggleReveal = onToggleReveal,
                     onOpenDetails = onOpenDetails,
                 )
-            }
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "Transactions",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = "${state.transactions.size} items",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            if (state.transactions.isEmpty()) {
-                item {
-                    EmptyState()
-                }
-            } else {
-                items(state.transactions, key = { it.id }) { tx ->
-                    TransactionRow(
-                        tx = tx,
-                        accountName = state.accounts.nameFor(tx.accountId),
-                        toAccountName = tx.toAccountId?.let { state.accounts.nameFor(it) },
-                        categoryName = tx.categoryId?.let { id -> state.categories.categoryNameFor(id) },
-                        onClick = { onEdit(tx.id) },
-                        onDelete = { onDelete(tx.id) },
-                    )
-                }
             }
             item { Spacer(Modifier.height(72.dp)) }
         }

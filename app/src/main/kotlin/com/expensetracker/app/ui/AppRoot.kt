@@ -57,10 +57,6 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
                 DashboardScreen(
                     state = state,
                     onAdd = { backStack.add(AddEditTransactionRoute(null)) },
-                    onEdit = { id -> backStack.add(AddEditTransactionRoute(id)) },
-                    onDelete = vm::deleteTransaction,
-                    onPrevMonth = vm::previousMonth,
-                    onNextMonth = vm::nextMonth,
                     onOpenSettings = { backStack.add(SettingsRoute) },
                     onOpenDetails = { backStack.add(MonthDetailsRoute) },
                     onToggleReveal = vm::toggleAmountsRevealed,
