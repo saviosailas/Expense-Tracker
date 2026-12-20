@@ -127,13 +127,28 @@ class AddEditTransactionViewModel(
     }
 
     fun onAmountChange(value: String) {
-        // allow digits and a single decimal point
+        // Accept digits and a single decimal point. Ignore grouping characters.
+        // Keep at most 2 decimal digits to match paise storage.
+        val cleaned = value.replace(",", "")
         val filtered = buildString {
             var dotSeen = false
-            for (c in value) {
-                if (c.isDigit()) append(c)
-                else if (c == '.' && !dotSeen) {
-                    append(c); dotSeen = true
+            var decimals = 0
+            for (c in cleaned) {
+                when {
+                    c.isDigit() -> {
+                        if (dotSeen) {
+                            if (decimals < 2) {
+                                append(c)
+                                decimals++
+                            }
+                        } else {
+                            append(c)
+                        }
+                    }
+                    c == '.' && !dotSeen -> {
+                        append(c)
+                        dotSeen = true
+                    }
                 }
             }
         }
