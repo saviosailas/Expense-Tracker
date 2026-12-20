@@ -3,6 +3,7 @@ package com.expensetracker.app.ui.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.expensetracker.app.domain.model.Account
 import com.expensetracker.app.domain.model.AccountBalance
 import com.expensetracker.app.domain.model.Category
 import com.expensetracker.app.domain.model.MonthlySummary
@@ -26,6 +27,7 @@ data class MonthDetailsUiState(
     val summary: MonthlySummary = MonthlySummary(YearMonth.now(), 0, 0, 0, emptyList()),
     val accountBalances: List<AccountBalance> = emptyList(),
     val transactions: List<Transaction> = emptyList(),
+    val accounts: List<Account> = emptyList(),
     val categories: List<Category> = emptyList(),
 ) {
     val cashBalanceMinor: Long
@@ -60,6 +62,7 @@ class MonthDetailsViewModel(
         monthSummary,
         observeAccountBalances(),
         monthTransactions,
+        observeAllAccounts(),
         observeCategories(),
     ) { values ->
         val month = values[0] as YearMonth
@@ -69,12 +72,15 @@ class MonthDetailsViewModel(
         @Suppress("UNCHECKED_CAST")
         val txs = values[3] as List<Transaction>
         @Suppress("UNCHECKED_CAST")
-        val categories = values[4] as List<Category>
+        val accounts = values[4] as List<Account>
+        @Suppress("UNCHECKED_CAST")
+        val categories = values[5] as List<Category>
         MonthDetailsUiState(
             selectedMonth = month,
             summary = summary,
             accountBalances = balances,
             transactions = txs,
+            accounts = accounts,
             categories = categories,
         )
     }.stateIn(
@@ -85,6 +91,7 @@ class MonthDetailsViewModel(
 
     fun previousMonth() { selectedMonth.value = selectedMonth.value.minusMonths(1) }
     fun nextMonth() { selectedMonth.value = selectedMonth.value.plusMonths(1) }
+    fun selectMonth(month: YearMonth) { selectedMonth.value = month }
 
     companion object {
         fun factory(
