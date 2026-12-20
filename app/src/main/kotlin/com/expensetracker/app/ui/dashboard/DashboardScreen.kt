@@ -153,8 +153,8 @@ private fun MonthOverviewCard(
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Icon(
-                    imageVector = if (revealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                    contentDescription = if (revealed) "Hide amounts" else "Show amounts",
+                    imageVector = if (revealed) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                    contentDescription = if (revealed) "Amounts visible" else "Amounts hidden",
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
