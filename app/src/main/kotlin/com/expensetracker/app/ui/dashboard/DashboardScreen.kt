@@ -70,7 +70,9 @@ fun DashboardScreen(
             ExtendedFloatingActionButton(
                 onClick = onAdd,
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Add") },
+                text = { Text("Add transaction") },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             )
         }
     ) { padding ->
