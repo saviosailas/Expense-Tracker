@@ -76,8 +76,6 @@ fun MonthDetailsScreen(
     onNextMonth: () -> Unit,
     onSelectMonth: (YearMonth) -> Unit,
 ) {
-    var showOtherBalances by remember { mutableStateOf(false) }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -128,8 +126,6 @@ fun MonthDetailsScreen(
                     cashBalanceMinor = state.cashBalanceMinor,
                     bankBalanceMinor = state.bankBalanceMinor,
                     otherBalances = state.otherBalances,
-                    showOtherBalances = showOtherBalances,
-                    onToggleOthers = { showOtherBalances = !showOtherBalances },
                 )
             }
 
@@ -257,8 +253,6 @@ private fun BalanceCard(
     cashBalanceMinor: Long,
     bankBalanceMinor: Long,
     otherBalances: List<AccountBalance>,
-    showOtherBalances: Boolean,
-    onToggleOthers: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -267,7 +261,7 @@ private fun BalanceCard(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Balances", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(
-                "Cash and bank only. FD/others stay separate.",
+                "Current balances across your accounts.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -275,22 +269,19 @@ private fun BalanceCard(
             HorizontalDivider()
             BalanceRow(Icons.Default.AccountBalance, "Bank account", Money.format(bankBalanceMinor))
             if (otherBalances.isNotEmpty()) {
-                OutlinedButton(onClick = onToggleOthers, modifier = Modifier.fillMaxWidth()) {
-                    Icon(if (showOtherBalances) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (showOtherBalances) "Hide FD / other accounts" else "Show FD / other accounts")
-                }
-                AnimatedVisibility(visible = showOtherBalances, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        otherBalances.forEach { item ->
-                            BalanceRow(
-                                if (item.account.kind == AccountKind.SAVINGS) Icons.Default.Savings else Icons.Default.AccountBalance,
-                                "${item.account.name} · ${item.account.kind.label}",
-                                Money.format(item.balanceMinor),
-                                subtle = true,
-                            )
-                        }
-                    }
+                HorizontalDivider()
+                Text(
+                    "Other accounts",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                otherBalances.forEach { item ->
+                    BalanceRow(
+                        if (item.account.kind == AccountKind.SAVINGS) Icons.Default.Savings else Icons.Default.AccountBalance,
+                        "${item.account.name} · ${item.account.kind.label}",
+                        Money.format(item.balanceMinor),
+                        subtle = true,
+                    )
                 }
             }
         }
